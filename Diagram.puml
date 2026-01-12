@@ -260,27 +260,27 @@ package "Infrastructure" {
 }
 
 ' --- RELATIONS & MULTIPLICITÉS ---
-Festival "1" *-- "1" FestivalCalendar : composition
-Festival "1" *-- "1" Catalog : composition
-Festival "1" *-- "1" CapacityManager : composition
-Festival "1" -- "1" PricingService : association
-Festival "1" -- "1" FormatService : association
+Festival *-- FestivalCalendar : composition
+Festival *-- Catalog : composition
+Festival *-- CapacityManager : composition
+Festival -- PricingService : association
+Festival -- FormatService : association
 
-FestivalCalendar "1" *-- "*" Concert
-Concert "1" -- "1" Artist
-Concert "1" -- "1" Stage
-Catalog "1" *-- "*" Offer
+FestivalCalendar *-- Concert
+Concert -- Artist
+Concert -- Stage
+Catalog *-- Offer
 
-User "1" *-- "1" Credentials
-User "1" *-- "1" ActivityHistory
-ActivityHistory "1" *-- "*" ActionEvent
-User "1" -- "*" Reservation
+User *-- Credentials
+User *-- ActivityHistory
+ActivityHistory *-- ActionEvent
+User -- Reservation
 
-Reservation "*" -- "1" Offer
-Reservation "1" *-- "0..1" Cancellation
-Cancellation "1" *-- "1" Refund
+Reservation -- Offer
+Reservation *-- Cancellation
+Cancellation *-- Refund
 
-PricingService "1" *-- "*" PricingRule
+PricingService *-- PricingRule
 PricingService ..> PricingContext : uses
 
 @enduml
