@@ -1,6 +1,6 @@
 # I. Cœur de Système et Gestion des Utilisateurs
 
-## T01 : Inscription standard (Happy Path) — 2 pts
+## T01 : Inscription standard (Happy Path) — (Exigeance 2)
 
 **Fonctionnalité :**
 Création de compte utilisateur (--c).
@@ -25,7 +25,7 @@ Inscription d'un nouvel utilisateur valide.
 - Un message de confirmation s'affiche.
 - L'utilisateur peut immédiatement se connecter via la commande --i.
 
-## T02 : Sécurité et Authentification — 2 pts
+## T02 : Sécurité et Authentification — (Exigeance 2)
 
 **Fonctionnalité :**  
 Connexion utilisateur (--i).
@@ -52,7 +52,7 @@ Tentative de connexion avec un mauvais mot de passe.
 
 # II. Consultation et Achat
 
-## T03 : Recherche Multicritères — 3 pts
+## T03 : Recherche Multicritères — (Exigeance 3)
 
 **Fonctionnalité :**  
 Consultation de la programmation (-r).
@@ -76,7 +76,7 @@ Recherche filtrée par date et scène.
 
 ---
 
-## T04.1 : Achat Standard et historique — 3 pts
+## T04.1 : Achat Standard et historique — (Exigeance 3)
 
 **Fonctionnalité :**  
 Achat de réservation (-b).
@@ -104,11 +104,35 @@ Achat d'un "Pass 1 Jour" par un utilisateur connecté.
 
 ---
 
-## T04.2 : Achat Standard et historique — 3 pts
+## T04.2 : Consultation de l'historique et des réservations — (Exigeance 3)
+
+**Fonctionnalité :**  
+Affichage des réservations et de l'historique d'activité (-a).
+
+**Objectif :**  
+Vérifier que l'achat effectué au test précédent (T04.1) est correctement enregistré, lisible et qu'un événement d'activité a été généré.
+
+**Scénario :**  
+L'utilisateur "Alice" consulte son compte pour confirmer ses informations d'accès au festival.
+
+### Conditions initiales
+- L'utilisateur "Alice" est connecté à sa session.
+- Le test T04.1 a été validé avec succès (une réservation pour un "Pass 1 Jour" existe).
+- +1
+
+### Étapes du test
+1. Saisie de la commande : -a.
+2. Lecture des informations affichées à l'écran.
+3. Utilisation de la fonction recherche dans l'historique si implémentée.
+
+### Résultats attendus
+- Le "Pass 1 Jour" apparaît dans la liste des réservations futures.
+- Les détails affichés (ID, Prix payé, Dates de validité) correspondent exactement aux données de l'offre achetée.
+- Un événement de type PURCHASE est visible dans l'historique avec la date et l'heure précise de l'action.
 
 ---
 
-## T05 : Gestion des Quotas — 1 pt
+## T05 : Gestion des Quotas — (Exigeance 1)
 
 **Fonctionnalité :**  
 Contrôle de capacité.
@@ -135,7 +159,7 @@ Tentative d'achat de la 101ème place.
 
 # III. Aspects Techniques et Persistance
 
-## T06 : Persistance JSON — 4 pts
+## T06 : Persistance JSON — (Exigeance 4)
 
 **Fonctionnalité :**  
 Sauvegarde et Chargement des données.
@@ -161,7 +185,7 @@ Redémarrage de l'application après un achat.
 
 ---
 
-## T07 : Qualité - Journalisation — 5 pts
+## T07 : Qualité - Journalisation (Exigeance 5)
 
 **Fonctionnalité :**  
 Système de Logs configurable.
@@ -243,21 +267,20 @@ Annulation tardive (J-1).
 Historique d'activité avancée.
 
 **Objectif :**  
-Vérifier le traitement polymorphique des événements (Achats, Connexions, Annulations).
+Vérifier que le système enregistre correctement les types d'actions (Achats, Connexions, Annulations) et permet de les retrouver.
 
 **Scénario :**  
 Recherche d'une action spécifique via UUID .
 
 ### Conditions initiales
-- L'historique contient des objets hétérogènes (PurchaseEvent, LoginEvent, CancellationEvent) héritant tous de AbstractEvent.
-
+- L'historique contient une liste d'objets ActionEvent avec des types variés (ActionType.PURCHASE, ActionType.LOGIN).
 ### Étapes du test
 1. Recherche dans la liste via l'ID unique d'un événement.
 
 ### Résultats attendus
-- Le système retourne l'obj
+- Le système retourne l'objet ActionEvent correct.
   et correct.
-- L'affichage des détails utilise la méthode toString() ou display() spécifique à la sous-classe (Preuve du polymorphisme).
+- Le champ type de l'objet correspond bien à l'action effectuée (ex: PURCHASE) et l'affichage des détails est cohérent.
 
 ---
 
@@ -282,3 +305,28 @@ Changement de région.
 ### Résultats attendus
 - Prix affiché : "$174.93" (vs "150,00 €"). (apparemment complexe)
 - Date affichée : "07/15/2025" (vs "15/07/2025").
+
+---
+
+## T12 : Polymorphisme des Offres (Héritage) — (Exigeance 1)
+
+**Fonctionnalité :** Gestion du catalogue d'offres (Héritage)[cite: 506].
+
+**Objectif :** Prouver que le système peut manipuler une liste générique d'offres contenant des types différents (Ticket, Pass, Activity) grâce au polymorphisme[cite: 506, 660, 672, 674, 676].
+
+**Scénario :** Manipulation d'une liste hétérogène d'offres.
+
+### Conditions initiales
+- Le catalogue contient un Ticket (Journée) et un Pass (VIP).
+- La classe Offer est définie comme une classe abstraite.
+
+### Étapes du test
+1. Création d'une liste générique : `List<Offer> panier = new ArrayList<>();.
+2. Ajout d'un objet Ticket et d'un objet Pass dans cette même liste.
+3. Itération sur la liste pour afficher le type spécifique de chaque offre via la méthode `offer.getType()`.
+
+### Résultats attendus
+- La liste accepte les deux objets différents car ils héritent tous deux de la classe abstraite Offer.
+- Lors de l'affichage, le système distingue correctement que le premier est de type TICKET et le second de type PASS.
+
+---
