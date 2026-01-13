@@ -1,0 +1,286 @@
+@startuml FestiCore_Simplified_V2
+
+' --- Configuration Visuelle ---
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+' --- ENUMS ---
+package "Enums" {
+    enum OfferType {
+        TICKET
+        PASS
+        ACTIVITY
+    }
+    enum TicketKind {
+        DAY
+        THREE_DAYS
+    }
+    enum PassKind {
+        DAY_PASS
+        WEEKEND
+        VIP
+        BACKSTAGE
+    }
+    enum AccessLevel {
+        STANDARD
+        VIP
+        BACKSTAGE
+    }
+    enum ActivityType {
+        MEET_AND_GREET
+        MASTERCLASS
+        BACKSTAGE_TOUR
+        WORKSHOP
+    }
+    enum OfferStatus {
+        ACTIVE
+        SOLD_OUT
+        DISABLED
+    }
+    enum ReservationStatus {
+        ACTIVE
+        CANCELLED
+        REFUNDED
+    }
+    enum RefundPolicyType {
+        FULL
+        PARTIAL
+    }
+    enum ActionType {
+        REGISTER
+        LOGIN
+        PURCHASE
+        CANCEL
+        VIEW_OFFERS
+        VIEW_PROGRAM
+        SEARCH
+    }
+}
+
+' --- 1) FESTIVAL / PROGRAMMATION ---
+package "Core & Program" {
+    class Festival {
+        - String name
+        - Locale locale
+        - ZoneId zoneId
+        + List<Offer> listOffers()
+        + List<Concert> getProgram()
+        + List<Offer> searchOffersByDate(LocalDate date)
+        + Money quotePrice(Offer offer, User user, LocalDateTime when)
+    }
+
+    class FestivalCalendar {
+        - LocalDate startDate
+        - LocalDate endDate
+        - List<Concert> concerts
+        + List<Concert> concertsOn(LocalDate date)
+    }
+
+    class Concert {
+        - UUID id
+        - LocalDateTime start
+        - Duration duration
+    }
+
+    class Artist {
+        - UUID id
+        - String name
+        - int popularityScore
+    }
+
+    class Stage {
+        - UUID id
+        - String name
+        - int maxSpectators
+    }
+
+    class Catalog {
+        - List<Offer> offers
+    }
+}
+
+' --- 2) OFFRES VENDABLES ---
+package "Offers" {
+    abstract class Offer <<Abstract>> {
+        - UUID id
+        - String title
+        - Money basePrice
+        - int quotaTotal
+        - int quotaRemaining
+        - OfferStatus status
+        + void reserveOne()
+        + void releaseOne()
+        + {abstract} OfferType getType()
+    }
+
+    class Ticket extends Offer {
+        - TicketKind kind
+        - Set<LocalDate> validDates
+    }
+
+    class Pass extends Offer {
+        - PassKind kind
+        - AccessLevel accessLevel
+    }
+
+    class ActivityOffer extends Offer {
+        - ActivityType activityType
+        - LocalDateTime start
+        - Duration duration
+        - int maxParticipants
+    }
+}
+
+' --- 3) RÉSERVATION / ANNULATION ---
+package "Sales & Refunds" {
+    class Reservation {
+        - UUID id
+        - LocalDateTime purchasedAt
+        - Money paidPrice
+        - ReservationStatus status
+        + void cancel(Cancellation c)
+    }
+
+    class Cancellation {
+        - LocalDateTime cancelledAt
+        - String reason
+    }
+
+    class Refund {
+        - Money amount
+        - RefundPolicyType policyType
+    }
+}
+
+' --- 4) UTILISATEURS & HISTORIQUE ---
+package "Users & History" {
+    class User {
+        - UUID id
+        - String fullName
+        - String email
+        - String phone
+        + void addReservation(Reservation r)
+    }
+
+    class Credentials {
+        - String login
+        - String passwordHash
+    }
+
+    class ActivityHistory {
+        - List<ActionEvent> events
+        + void record(ActionEvent e)
+        + List<ActionEvent> search(HistoryQuery query)
+    }
+
+    class ActionEvent {
+        - LocalDateTime at
+        - ActionType type
+        - String summary
+        - UUID reservationId
+    }
+
+    class HistoryQuery {
+        - ActionType type
+        - UUID reservationId
+        - LocalDate date
+        - String textContains
+    }
+}
+
+' --- 5) TARIFICATION & 7) CAPACITÉ ---
+package "Business Logic" {
+    class PricingService {
+        + Money computePrice(Offer offer, PricingContext ctx)
+    }
+
+    interface PricingRule <<Interface>> {
+        + Money apply(Money current, Offer offer, PricingContext ctx)
+    }
+
+    class StockLevelRule implements PricingRule
+    class ArtistPopularityRule implements PricingRule
+
+    class PricingContext {
+        - LocalDateTime when
+    }
+
+    class CapacityManager {
+        - int maxVisitorsPerDay
+        - Map<LocalDate, Integer> visitorsBookedPerDay
+        + void checkAndConsume(Offer offer, LocalDateTime when)
+        + void release(Offer offer, LocalDateTime when)
+    }
+}
+
+' --- 6) LOCALE ---
+package "Utility & Locale" {
+    class FormatService {
+        - Locale locale
+        - ZoneId zoneId
+        + String formatMoney(Money m)
+        + String formatDate(LocalDate d)
+        + String formatDateTime(LocalDateTime dt)
+    }
+
+    class Money <<ValueObject>> {
+        - BigDecimal amount
+        - Currency currency
+    }
+}
+
+' --- 8) TECHNIQUE & 9) EXCEPTIONS ---
+package "Infrastructure" {
+    interface JsonStorage <<Interface>> {
+        + void saveAll(AppState state)
+        + AppState load()
+    }
+
+    class AppState {
+        + List<User> users
+        + List<Offer> offers
+        + List<Reservation> reservations
+        + List<Concert> concerts
+    }
+
+    class LogConfig {
+        - Path logFilePath
+        - Level level
+        + Logger buildLogger(String name)
+    }
+
+    exception FestiCoreException
+    class AuthenticationException extends FestiCoreException
+    class NotFoundException extends FestiCoreException
+    class SoldOutException extends FestiCoreException
+    class CapacityExceededException extends FestiCoreException
+    class InvalidDateException extends FestiCoreException
+    class JsonStorageException extends FestiCoreException
+}
+
+' --- RELATIONS & MULTIPLICITÉS ---
+Festival *-- FestivalCalendar : composition
+Festival *-- Catalog : composition
+Festival *-- CapacityManager : composition
+Festival -- PricingService : association
+Festival -- FormatService : association
+
+FestivalCalendar *-- Concert
+Concert -- Artist
+Concert -- Stage
+Catalog *-- Offer
+
+User *-- Credentials
+User *-- ActivityHistory
+ActivityHistory *-- ActionEvent
+User -- Reservation
+
+Reservation -- Offer
+Reservation *-- Cancellation
+Cancellation *-- Refund
+
+PricingService *-- PricingRule
+PricingService ..> PricingContext : uses
+
+@enduml
