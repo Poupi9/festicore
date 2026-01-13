@@ -1,0 +1,32 @@
+package users_history;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+import enums.ActionType;
+
+// Records what happened, when, and if it relates to a specific reservation.
+
+public class ActionEvent {
+    private final LocalDateTime at;
+    private final ActionType type;
+    private final String summary;
+    private final UUID reservationId;
+
+    // Short constructor for general actions (e.g., Login, Logout). No reservation
+    public ActionEvent(ActionType type, String summary) {
+        this(type, summary, null);
+    }
+
+    public ActionEvent(ActionType type, String summary, UUID reservationId) {
+        this.at = LocalDateTime.now(); // L'heure est capturée à l'instant T
+        this.type = type;
+        this.summary = summary;
+        this.reservationId = reservationId;
+    }
+
+    // Getters required for filtering.
+    public LocalDateTime getAt() { return at; }
+    public ActionType getType() { return type; }
+    public String getSummary() { return summary; }
+    public UUID getReservationId() { return reservationId; }
+}
