@@ -1,0 +1,12 @@
+package festicore.enums;
+
+// Defines the different types of activities of a user
+
+public enum ActionType {
+    LOGIN,
+    LOGOUT,
+    PURCHASE,
+    CANCELLATION,
+    SEARCH,
+    UPDATE_PROFILE
+}
