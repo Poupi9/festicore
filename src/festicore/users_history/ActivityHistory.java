@@ -1,4 +1,4 @@
-package users_history;
+package festicore.users_history;
 
 import java.util.ArrayList;
 import java.util.List;
