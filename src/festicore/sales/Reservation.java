@@ -1,11 +1,12 @@
-package sales;
+package festicore.sales;
 
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.time.LocalDateTime;
+import festicore.infrastructure.exceptions.InvalidCancellationException;
 
-import users_history.User;
-import offers.Offer; // nom du package que théo va créer
+import festicore.users_history.User;
+import festicore.offers.Offer; // nom du package que théo va créer
 import enums.ReservationStatus;
 
 //Manages the booking logic and the cancellation policy
@@ -43,7 +44,7 @@ public class Reservation {
 
         // Cancellation impossible
         if (hoursUntilEvent < 24) {
-            throw new FestiCoreException("Cancellation not possible: less than 24 hours before the event.");
+            throw new InvalidCancellationException("Cancellation not possible: less than 24 hours before the event.");
         }
 
         //Determine the reimbursement percentage

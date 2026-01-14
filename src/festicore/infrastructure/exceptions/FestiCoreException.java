@@ -1,4 +1,4 @@
-package infrastructure.exceptions;
+package festicore.infrastructure.exceptions;
 
 //ase class for all business exceptions in the FestiCore system
 
