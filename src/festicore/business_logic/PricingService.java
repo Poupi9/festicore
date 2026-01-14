@@ -10,6 +10,10 @@ public class PricingService {
 
     public PricingService() {
         this.rules = new ArrayList<>();
+        this.rules.add(new AugmentationPriceRule()); // D-20
+        this.rules.add(new StockLevelRule());        // Popularité
+        this.rules.add(new LoyaltyRule());           // Fidélité
+        this.rules.add(new VipExclusiveRule());      // Taxe VIP
     }
 
     public void addRule(PricingRule rule) {

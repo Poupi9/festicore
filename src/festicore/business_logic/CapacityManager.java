@@ -8,27 +8,24 @@ import java.util.Set;
 import java.util.HashSet;
 
 import festicore.offers.Offer;
-import festicore.enums.*;
+import festicore.infrastructure.CapacityExceededException;
+import festicore.offers.Ticket;
 
 public class CapacityManager {
     private int maxVisitorsPerDay;
-    // Map : Date -> Nombre de visiteurs déjà inscrits
+    // visitor already registered
     private Map<LocalDate, Integer> visitorsBookedPerDay;
 
     public CapacityManager() {
         this.visitorsBookedPerDay = new HashMap<>();
-        this.maxVisitorsPerDay = 5000; // Limite globale du festival par jour
+        this.maxVisitorsPerDay = 5000; // Limit festival per day
     }
 
-    /**
-     * Vérifie la capacité globale ET la capacité de l'offre.
-     * Si tout est bon, consomme la place.
-     */
     public void checkAndConsume(Offer offer, LocalDateTime when) throws CapacityExceededException {
-        // 1. Identifier les jours concernés par l'offre
+        // Identify the days covered by the offer
         Set<LocalDate> daysToBook = getDaysForOffer(offer, when);
 
-        // 2. Vérifier la capacité GLOBALE pour chaque jour
+        //  Check the TOTAL capacity for each day
         for (LocalDate date : daysToBook) {
             int currentVisitors = visitorsBookedPerDay.getOrDefault(date, 0);
             if (currentVisitors >= maxVisitorsPerDay) {
@@ -36,21 +33,17 @@ public class CapacityManager {
             }
         }
 
-        // 3. Vérifier la capacité de l'OFFRE (Quota spécifique)
         if (!offer.isAvailable()) {
-            // Tu peux utiliser ton exception SoldOutException ici si tu l'as
             throw new CapacityExceededException("Offer '" + offer.getTitle() + "' is sold out.");
         }
 
-        // --- SI ON ARRIVE ICI, C'EST QUE TOUT EST BON ---
-
-        // 4. On consomme les places globales
+        // consume global places
         for (LocalDate date : daysToBook) {
             int current = visitorsBookedPerDay.getOrDefault(date, 0);
             visitorsBookedPerDay.put(date, current + 1);
         }
 
-        // 5. On consomme le quota de l'offre
+        // consumes the quota of the offer
         try {
             offer.reserveOne(); // Décrémente le quota interne de l'offre
         } catch (Exception e) {
@@ -63,9 +56,6 @@ public class CapacityManager {
         }
     }
 
-    /**
-     * Libère les places (en cas d'annulation).
-     */
     public void release(Offer offer, LocalDateTime when) {
         offer.releaseOne(); // Remet le billet en vente
 
@@ -81,18 +71,18 @@ public class CapacityManager {
         }
     }
 
-    // Helper pour récupérer les dates concernées selon le type d'offre
+    // for retrieving the relevant dates according to the type of offer
     private Set<LocalDate> getDaysForOffer(Offer offer, LocalDateTime fallbackDate) {
         Set<LocalDate> days = new HashSet<>();
 
         if (offer instanceof Ticket) {
-            // Un ticket a des dates précises (ex: Pass 3 jours)
+            // A ticket has specific dates (ex: 3-day pass)
             Ticket ticket = (Ticket) offer;
             if (ticket.getValidDates() != null) {
                 days.addAll(ticket.getValidDates());
             }
         } else {
-            // Pour une activité ou un pass simple, on se base sur la date fournie ou le début
+            // For a single activity or pass; use the date provided or the start date
             LocalDate date = (offer.getStartTime() != null) ? offer.getStartTime().toLocalDate() : fallbackDate.toLocalDate();
             days.add(date);
         }

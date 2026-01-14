@@ -26,7 +26,7 @@ public class AugmentationPriceRule implements PricingRule {
 
         Money finalPrice = currentPrice;
 
-        System.out.println(">>> [BusinessMan] Zone critique détectée (" + daysBefore + " jours restants)");
+        System.out.println("Zone critique détectée (" + daysBefore + " jours restants)");
 
         // d-20
         if (daysBefore <= 20) {
