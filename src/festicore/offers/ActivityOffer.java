@@ -1,24 +1,38 @@
 package festicore.offers;
 
+import festicore.enums.ActivityType;
 import festicore.enums.OfferType;
-import festicore.enums.TicketKind;
 import festicore.utility_locale.Money;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
-public class Ticket extends Offer {
-    private TicketKind kind; // DAY ou THREE_DAYS
+public class ActivityOffer extends Offer {
+    private LocalDateTime start;
+    private Duration duration;
+    private ActivityType activityType;
 
-    public Ticket(String title, Money basePrice, int quotaTotal, TicketKind kind) {
-        // On envoie les infos communes à la classe mère (Offer)
-        super(title, basePrice, quotaTotal);
-        this.kind = kind;
+    public ActivityOffer(String title, Money basePrice, int maxParticipants, ActivityType activityType, LocalDateTime start, Duration duration) {
+        super(title, basePrice, maxParticipants);
+        this.activityType = activityType;
+        this.start = start;
+        this.duration = duration;
     }
 
     @Override
     public OfferType getType() {
-        return OfferType.TICKET;
+        return OfferType.ACTIVITY;
     }
 
-    public TicketKind getKind() {
-        return kind;
+    @Override
+    public LocalDateTime getStartTime() {
+        return start;
+    }
+
+    public ActivityType getActivityType() {
+        return activityType;
+    }
+
+    public Duration getDuration() {
+        return duration;
     }
 }
