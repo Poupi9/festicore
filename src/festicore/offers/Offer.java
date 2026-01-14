@@ -54,10 +54,24 @@ public abstract class Offer {
         }
     }
 
+    public int getQuotaTotal() {
+        return quotaTotal;
+    }
+
+    public int getQuotaRemaining() {
+        return quotaRemaining;
+    }
+
     public abstract LocalDateTime getStartTime();
 
     //  standards getters
-    public UUID getId() { return id; }
-    public String getTitle() { return title; }
-    public Money getBasePrice() { return basePrice; }
+    public UUID getId() {
+        return id;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public Money getBasePrice() {
+        return basePrice;
+    }
 }
