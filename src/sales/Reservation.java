@@ -5,7 +5,7 @@ import java.util.UUID;
 import java.time.LocalDateTime;
 
 import users_history.User;
-import core_offers.Offer; // nom du package que théo va créer
+import offers.Offer; // nom du package que théo va créer
 import enums.ReservationStatus;
 
 //Manages the booking logic and the cancellation policy
@@ -34,11 +34,11 @@ public class Reservation {
     Between 24 hours and 7 days before: Cancellation possible, 50% refund.
     More than 7 days before: Cancellation possible, 100% refund.
     */
-    public void cancel() throws FestiCoreException {
+    public void cancel() throws InvalidCancellationException {
         LocalDateTime eventStart = this.offer.getStartTime();
         LocalDateTime now = LocalDateTime.now();
 
-        //What the difference of hours ?
+        // current time minus eventStart.
         long hoursUntilEvent = ChronoUnit.HOURS.between(now, eventStart);
 
         // Cancellation impossible
