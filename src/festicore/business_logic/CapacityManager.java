@@ -1,4 +1,4 @@
-package Business_Logic;
+package festicore.business_logic;
 
 import java.time.LocalDate;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package Utility_Locale;
+package festicore.utility_locale;
 
 import java.math.BigDecimal; //for real double numbers
 import java.util.Currency;

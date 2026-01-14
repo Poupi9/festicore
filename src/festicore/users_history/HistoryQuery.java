@@ -1,7 +1,7 @@
-package users_history;
+package festicore.users_history;
 
 import java.time.LocalDateTime;
-import enums.ActionType;
+import festicore.enums.ActionType;
 
 //Set up a search criteria object used to filter the user's activity history.
 

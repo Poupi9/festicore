@@ -1,4 +1,4 @@
-package users_history;
+package festicore.users_history;
 
 // Handles security credentials for a user.
 

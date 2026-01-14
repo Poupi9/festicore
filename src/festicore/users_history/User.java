@@ -1,6 +1,6 @@
-package users_history;
+package festicore.users_history;
 
-import enums.ActionType;
+import festicore.enums.ActionType;
 
 import java.util.UUID;
 import java.util.List;

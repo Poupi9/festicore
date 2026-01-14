@@ -1,4 +1,4 @@
-package enums;
+package festicore.enums;
 
 public enum OfferType {
     TICKET,
