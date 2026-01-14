@@ -1,4 +1,4 @@
-package Core_Create;
+package festicore.core_create;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.time.*;
 
-import Business_Logic.CapacityManager;
+import festicore.business_logic.CapacityManager;
 
 public class Festival {
     private String name;

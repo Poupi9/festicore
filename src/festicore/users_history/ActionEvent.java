@@ -1,8 +1,8 @@
-package users_history;
+package festicore.users_history;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
-import enums.ActionType;
+import festicore.enums.ActionType;
 
 // Records what happened, when, and if it relates to a specific reservation.
 

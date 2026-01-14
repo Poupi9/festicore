@@ -1,4 +1,4 @@
-package Core_Create;
+package festicore.core_create;
 import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.UUID;
