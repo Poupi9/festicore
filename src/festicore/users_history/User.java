@@ -1,5 +1,5 @@
 package festicore.users_history;
-
+import festicore.sales.Reservation;
 import festicore.enums.ActionType;
 
 import java.util.UUID;
