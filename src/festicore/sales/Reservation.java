@@ -3,7 +3,7 @@ package festicore.sales;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.time.LocalDateTime;
-import festicore.infrastructure.exceptions.InvalidCancellationException;
+import festicore.infrastructure.InvalidCancellationException;
 
 import festicore.users_history.User;
 import festicore.offers.Offer; // nom du package que théo va créer

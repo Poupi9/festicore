@@ -1,4 +1,4 @@
-package festicore.infrastructure.exceptions;
+package festicore.infrastructure;
 
 //thrown when a cancellation requestion do not respect the festival's rules.
 
