@@ -7,16 +7,16 @@ import festicore.infrastructure.InvalidCancellationException;
 
 import festicore.users_history.User;
 import festicore.offers.Offer; // nom du package que théo va créer
-import enums.ReservationStatus;
+import festicore.enums.ReservationStatus;
 
 //Manages the booking logic and the cancellation policy
 
 public class Reservation {
 
-    private final UUID id;
-    private final User user;
-    private final Offer offer; //this must have the same name Core & program
-    private final LocalDateTime bookingDate;
+    private UUID id;
+    private User user;
+    private Offer offer; //this must have the same name Core & program
+    private LocalDateTime bookingDate;
     private ReservationStatus status;
 
     // A reservation may have only one cancellation record !
@@ -30,6 +30,7 @@ public class Reservation {
         this.status = ReservationStatus.ACTIVE;
     }
 
+    public Reservation() {}
     /* Cancellation Rules
     Less than 24 hours before the event: Cancellation not possible, no refund.
     Between 24 hours and 7 days before: Cancellation possible, 50% refund.
@@ -62,14 +63,11 @@ public class Reservation {
         System.out.println("Reservation canceled. Refund:"+ (refundPercentage * 100) + "%");
     }
 
-    public UUID getId(){
-        return id;
-    }
-    public ReservationStatus getStatus(){
-        return status;
-    }
-    public Offer getOffer() {
-        return this.offer;
-    }
+    public UUID getId() { return id; }
+    public User getUser() { return user; }
+    public Offer getOffer() { return offer; }
+    public LocalDateTime getBookingDate() { return bookingDate; }
+    public ReservationStatus getStatus() { return status; }
+    public Cancellation getCancellation() { return cancellation; }
 
 }

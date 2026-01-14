@@ -19,6 +19,8 @@ public class Concert {
         this.stage = stage;
     }
 
+    public Concert() {}
+
     public UUID getId() {
         return id;
     }
