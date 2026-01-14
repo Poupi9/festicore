@@ -5,7 +5,6 @@ public enum Currency {
     EUR(1.0, "€"),
     USD(1.10, "$"),
     GBP(0.85, "£"),
-    JPY(162.0, "¥"),
     INR(91.0, "₹"),
     CNY(7.90, "¥"),
     BRL(5.50, "R$"),
