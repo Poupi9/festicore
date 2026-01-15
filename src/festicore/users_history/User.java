@@ -57,5 +57,9 @@ public class User {
         if (this.credentials == null) return false;
         return this.credentials.checkPassword(password);
     }
+
+    public Credentials getCredentials() {
+        return credentials;
+    }
 }
 
