@@ -25,7 +25,7 @@ public class CapacityManager {
         // Identify the days covered by the offer
         Set<LocalDate> daysToBook = getDaysForOffer(offer, when);
 
-        //  Check the TOTAL capacity for each day
+        //  Check the total capacity for each day
         for (LocalDate date : daysToBook) {
             int currentVisitors = visitorsBookedPerDay.getOrDefault(date, 0);
             if (currentVisitors >= maxVisitorsPerDay) {
@@ -45,9 +45,9 @@ public class CapacityManager {
 
         // consumes the quota of the offer
         try {
-            offer.reserveOne(); // Décrémente le quota interne de l'offre
+            offer.reserveOne(); // Decreases the internal quota of the offer
         } catch (Exception e) {
-            // Si jamais reserveOne échoue (double sécurité), on doit annuler l'ajout global (Rollback)
+            // if reserveOne fails, the global addition must be canceled
             for (LocalDate date : daysToBook) {
                 int current = visitorsBookedPerDay.get(date);
                 visitorsBookedPerDay.put(date, current - 1);
@@ -57,7 +57,7 @@ public class CapacityManager {
     }
 
     public void release(Offer offer, LocalDateTime when) {
-        offer.releaseOne(); // Remet le billet en vente
+        offer.releaseOne(); // puts the tickets back on sale
 
         Set<LocalDate> daysToRelease = getDaysForOffer(offer, when);
 

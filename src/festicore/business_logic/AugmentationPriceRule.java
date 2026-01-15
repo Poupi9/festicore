@@ -12,7 +12,7 @@ public class AugmentationPriceRule implements PricingRule {
     public Money apply(Money currentPrice, Offer offer, PricingContext ctx) {
         LocalDateTime eventStart = offer.getStartTime();
 
-        // Sécurité
+        // Sécurity
         if (eventStart == null) {
             return currentPrice;
         }
