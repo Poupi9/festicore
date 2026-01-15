@@ -182,7 +182,7 @@ public class AppCLI {
         System.out.println("--r : Chercher par date");
         System.out.println("--p : Voir le programme");
         System.out.println("--b : Acheter un billet");
-        System.out.println("exit : Quitter");
+        System.out.println("exit-- : Quitter");
     }
 
     private void save() {
