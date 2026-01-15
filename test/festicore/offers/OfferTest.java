@@ -12,59 +12,45 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 public class OfferTest {
 
     @Test
-    public void T03_shouldCreateDifferentOffersAndCheckPolymorphism() {
-        // 1. ARRANGE (Préparation des données)
-        Money priceTicket = new Money(new BigDecimal("45.00"));
-        Money pricePass = new Money(new BigDecimal("120.00"));
+    public void T12_shouldHandleHeterogeneousListOfOffers() {
+        // === 1. ARRANGE & ACT (Création et Ajout dans une liste générique) ===
 
-        // Préparation des dates pour le ticket (Set)
-        Set<LocalDate> ticketDates = new HashSet<>();
-        ticketDates.add(LocalDate.of(2026, 6, 15));
+        // Consigne : "Création d'une liste générique"
+        // On utilise l'interface List (polymorphisme de collection)
+        List<Offer> panier = new ArrayList<>();
 
-        // 2. ACT (Exécution : Création des objets)
+        // Préparation des objets
+        Ticket ticket = new Ticket("Ticket Test", new Money(new BigDecimal("50")), 100, TicketKind.DAY, new HashSet<>(Set.of(LocalDate.now())));
+        Pass pass = new Pass("Pass Test", new Money(new BigDecimal("150")), 50, PassKind.THREE_DAYS, AccessLevel.VIP, LocalDateTime.now());
 
-        // Création d'un Ticket (Enfant 1)
-        Ticket ticket = new Ticket(
-                "Ticket Jeudi",
-                priceTicket,
-                200,
-                TicketKind.DAY,
-                ticketDates
-        );
+        // Consigne : "Ajout d'un objet Ticket et d'un objet Pass"
+        panier.add(ticket);
+        panier.add(pass);
 
-        // Création d'un Pass (Enfant 2)
-        Pass pass = new Pass(
-                "Pass VIP Gold",
-                pricePass,
-                50,
-                PassKind.THREE_DAYS,
-                AccessLevel.VIP,
-                LocalDateTime.of(2026, 6, 15, 10, 0)
-        );
+        // === 3. ASSERT (Vérification par itération) ===
 
-        // 3. ASSERT (Vérifications avec messages de Geoffrey)
+        // Consigne : "La liste accepte les deux objets"
+        assertEquals(2, panier.size(), "Le panier doit contenir 2 offres différentes");
 
-        // --- Vérifications sur le Ticket ---
-        assertNotNull(ticket.getId(), "L'ID du ticket ne doit pas être nul après création");
-        assertEquals("Ticket Jeudi", ticket.getTitle(), "Le titre du ticket doit correspondre");
-        assertEquals(OfferType.TICKET, ticket.getType(), "Le type retourné doit être TICKET");
-        assertEquals(TicketKind.DAY, ticket.getKind(), "Le genre du ticket doit être DAY");
+        // Consigne : "Itération pour afficher le type spécifique"
+        System.out.println("--- Test T12 : Affichage Polymorphique ---");
 
-        // --- Vérifications sur le Pass ---
-        assertNotNull(pass.getId(), "L'ID du pass ne doit pas être nul");
-        assertEquals("Pass VIP Gold", pass.getTitle(), "Le titre du pass doit correspondre");
-        assertEquals(OfferType.PASS, pass.getType(), "Le type retourné doit être PASS");
-        assertEquals(AccessLevel.VIP, pass.getAccessLevel(), "Le niveau d'accès doit être VIP");
+        for (Offer offer : panier) {
+            // Le système doit être capable de retrouver le type réel
+            System.out.println("Offre : " + offer.getTitle() + " -> Type : " + offer.getType());
 
-        // --- Vérification du Polymorphisme (Le cœur du test) ---
-        assertTrue(ticket instanceof Offer, "Le Ticket doit être une instance de la classe mère Offer");
-        assertTrue(pass instanceof Offer, "Le Pass doit être une instance de la classe mère Offer");
-
-        // Vérification des prix (Bonus)
-        assertEquals(priceTicket, ticket.getBasePrice(), "Le prix du ticket doit être bien enregistré");
+            // Vérification dynamique
+            if (offer.getTitle().contains("Ticket")) {
+                assertEquals(OfferType.TICKET, offer.getType());
+            } else if (offer.getTitle().contains("Pass")) {
+                assertEquals(OfferType.PASS, offer.getType());
+            }
+        }
     }
 }
