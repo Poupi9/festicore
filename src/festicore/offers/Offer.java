@@ -7,7 +7,9 @@ import festicore.enums.OfferType;
 import java.util.UUID;
 import java.time.LocalDateTime;
 
-//
+import festicore.infrastructure.CapacityExceededException;
+
+
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
@@ -53,12 +55,11 @@ public abstract class Offer {
     // when reservation is confirmed
     public void reserveOne() {
         if (!isAvailable()) {
-            // Une exception spécifique serait mieux, mais celle-ci fait l'affaire pour l'instant
-            throw new IllegalStateException("the offer is no longer available (Sold Out)");
+            // Le throw fonctionne maintenant sans erreur rouge
+            throw new CapacityExceededException("Offer is Sold Out (Quota reached)");
         }
         this.quotaRemaining--;
 
-        // Mise à jour automatique du statut
         if (this.quotaRemaining == 0) {
             this.status = OfferStatus.SOLD_OUT;
         }
@@ -83,7 +84,7 @@ public abstract class Offer {
 
     public abstract LocalDateTime getStartTime();
 
-    //  standards getters
+
     public UUID getId() {
         return id;
     }

@@ -15,11 +15,15 @@ import festicore.utility_locale.Money;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Currency;
 import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
 import java.io.IOException;
+
+import festicore.business_logic.PricingService;
+import festicore.business_logic.PricingContext;
+import festicore.utility_locale.Money;
+import festicore.enums.Currency;
 
 public class AppCLI {
     private final Scanner scanner;
@@ -27,7 +31,10 @@ public class AppCLI {
     private final JsonStorage storage;
     private final FormatService formatter;
     private final PricingService pricingService;
-    private Currency preferredCurrency = Currency.getInstance("EUR");
+
+    // La préférence de l'utilisateur (Par défaut EUR)
+    private Currency preferredCurrency = Currency.EUR;
+
     private User currentUser = null;
 
     public AppCLI(AppState state, JsonStorage storage) {
@@ -38,23 +45,24 @@ public class AppCLI {
         this.pricingService = new PricingService();
     }
 
-    // --- Helper : Trouve le concert lié à une offre ---
+    // --- Helper pour lier une Offre à un Concert ---
     private String getConcertDetails(Offer o) {
         return state.concerts.stream()
                 .filter(c -> c.getStart().equals(o.getStartTime()))
                 .map(c -> c.getArtist().getName() + " @ " + c.getStage().getName())
                 .findFirst()
-                .orElse("Pass Multi-jours");
+                .orElse("Événement Multiple / Pass");
     }
 
     public void start() {
         System.out.println("🎸 BIENVENUE AU FESTICORE 🎸");
         boolean running = true;
         while (running) {
-            String status = (currentUser == null) ? "Visiteur" : currentUser.getFullName();
-            System.out.print("\n[Statut: " + status + "] (Tapez --h pour l'aide) > ");
-            String cmd = scanner.nextLine().trim().toLowerCase();
-
+            if (currentUser != null) {
+                System.out.println("\n👤 " + currentUser.getFullName() + " | Devise: " + preferredCurrency.getSymbol());
+            }
+            System.out.print("\n(Tapez --help) > ");
+            String cmd = scanner.nextLine().trim();
             switch (cmd) {
                 case "--i" -> handleRegister();
                 case "--c" -> handleLogin();
@@ -62,9 +70,10 @@ public class AppCLI {
                 case "--r" -> handleSearch();
                 case "--p" -> handleShowProgram();
                 case "--b" -> handleBuyTicket();
-                case "exit" -> running = false;
-                case "--h" -> handleHelp();
-                default -> System.out.println("⚠️ Commande inconnue.");
+                case "--devise" -> handleChangeCurrency(); // <--- NOUVELLE COMMANDE
+                case "--exit" -> running = false;
+                case "--help" -> handleHelp();
+                default -> System.out.println("Commande inconnue.");
             }
         }
     }
@@ -144,6 +153,22 @@ public class AppCLI {
         );
     }
 
+    // --- 💱 [--devise] CHANGEMENT DE DEVISE (Nouveau) ---
+    private void handleChangeCurrency() {
+        System.out.println("\nDevises disponibles :");
+        for (Currency c : Currency.values()) {
+            System.out.print(c.name() + " (" + c.getSymbol() + ")  ");
+        }
+        System.out.print("\nChoisissez votre code (ex: USD) : ");
+        String input = scanner.nextLine().toUpperCase();
+        try {
+            this.preferredCurrency = Currency.valueOf(input);
+            System.out.println("✅ Devise changée en " + preferredCurrency + " (" + preferredCurrency.getSymbol() + ")");
+        } catch (IllegalArgumentException e) {
+            System.out.println("❌ Devise inconnue.");
+        }
+    }
+
     // --- 🛒 [--b] ACHAT AVEC PRIX DYNAMIQUE ---
     private void handleBuyTicket() {
         if (currentUser == null) { System.out.println("❌ Connectez-vous d'abord."); return; }
@@ -151,13 +176,24 @@ public class AppCLI {
         List<Offer> av = state.offers.stream().filter(Offer::isAvailable).toList();
         if (av.isEmpty()) { System.out.println("Plus de billets disponibles."); return; }
 
+        // Date PC + User
         PricingContext context = new PricingContext(LocalDateTime.now(), currentUser);
-        System.out.println("\n--- 🛒 ACHAT (Tarifs personnalisés) ---");
+
+        System.out.println("\n--- 🛒 ACHAT (Prix en " + preferredCurrency.name() + ") ---");
 
         for (int i = 0; i < av.size(); i++) {
             Offer o = av.get(i);
-            Money realPrice = pricingService.computePrice(o, context);
-            System.out.println(i + ") " + o.getTitle() + " [" + realPrice + "] -> " + getConcertDetails(o));
+
+            // Calcul du prix dynamique en euros
+            Money realPriceInEuro = pricingService.computePrice(o, context);
+
+            // conversion et Affichage
+            String displayedPrice = formatter.formatPrice(
+                    realPriceInEuro.getAmount().doubleValue(),
+                    preferredCurrency
+            );
+
+            System.out.println(i + ") " + o.getTitle() + " [" + displayedPrice + "] -> " + getConcertDetails(o));
         }
 
         System.out.print("Votre choix : ");
@@ -170,7 +206,7 @@ public class AppCLI {
             save();
             System.out.println("✅ Achat réussi !");
         } catch (Exception e) {
-            System.out.println("❌ Erreur lors de l'achat.");
+            System.out.println("❌ Erreur lors de l'achat ou choix invalide.");
         }
     }
 
@@ -181,6 +217,7 @@ public class AppCLI {
         System.out.println("--a : Voir mes billets");
         System.out.println("--r : Chercher par date");
         System.out.println("--p : Voir le programme");
+        System.out.println("--devise : Changer la monnaie (€, $, £...)");
         System.out.println("--b : Acheter un billet");
         System.out.println("exit-- : Quitter");
     }

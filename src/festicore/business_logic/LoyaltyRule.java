@@ -16,14 +16,9 @@ public class LoyaltyRule implements PricingRule {
         // On regarde le nombre de réservations dans l'historique
         int reservationCount = user.getHistory().getEvents().size();
 
-        if (reservationCount > 5) {
-            System.out.println("frequent user detected. Adjusting margin (+5%)");
-            return currentPrice.multiply(1.05);
-        }
-
-        else if (reservationCount > 10) {
-            System.out.println("frequent user detected. Adjusting margin (+10%)");
-            return currentPrice.multiply(1.10);
+        if (reservationCount > 20) {
+            System.out.println("Extrem frequency user detected. Adjusting margin (+5%)");
+            return currentPrice.multiply(1.20);
         }
 
         else if (reservationCount > 15) {
@@ -31,9 +26,15 @@ public class LoyaltyRule implements PricingRule {
             return currentPrice.multiply(1.15);
         }
 
-        else if (reservationCount > 20) {
-            System.out.println("Extrem frequency user detected. Adjusting margin (+5%)");
-            return currentPrice.multiply(1.20);
+        else if (reservationCount > 10) {
+            System.out.println("frequent user detected. Adjusting margin (+10%)");
+            return currentPrice.multiply(1.10);
+        }
+
+
+        else if (reservationCount > 5) {
+            System.out.println("frequent user detected. Adjusting margin (+5%)");
+            return currentPrice.multiply(1.05);
         }
 
         return currentPrice;
