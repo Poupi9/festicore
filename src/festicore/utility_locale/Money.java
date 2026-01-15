@@ -1,6 +1,6 @@
 package festicore.utility_locale;
 
-import java.math.BigDecimal; //for real double numbers
+import java.math.BigDecimal;
 import festicore.enums.Currency;
 import java.math.RoundingMode;
 
@@ -10,7 +10,7 @@ public class Money {
 
     public Money(BigDecimal amount) {
         this.amount = amount;
-        this.currency = Currency.EUR; // default -> EUR
+        this.currency = Currency.EUR;
     }
 
     public Money(BigDecimal amount, Currency currency) {
@@ -33,7 +33,6 @@ public class Money {
         return String.format("%.2f %s", amount, currency.getSymbol());
     }
 
-    // Method for multiplying the price (ex +20% -> x1.2)
     public Money multiply(BigDecimal factor) {
         BigDecimal newAmount = this.amount.multiply(factor);
         return new Money(newAmount, this.currency);
@@ -43,7 +42,6 @@ public class Money {
         return multiply(BigDecimal.valueOf(factor));
     }
 
-    // MMethod for adding an amount
     public Money add(Money other) {
         if (this.currency != other.currency) {
             throw new IllegalArgumentException("Impossible to add different moneys");
