@@ -58,7 +58,7 @@ public class Reservation {
             refundPercentage = 0.5; //50%
         }
 
-        //Create the Cancellation object (which will create the Refund)
+        //Create the Cancellation object
         this.status = ReservationStatus.CANCELLED;
         this.cancellation = new Cancellation(this, refundPercentage);
 

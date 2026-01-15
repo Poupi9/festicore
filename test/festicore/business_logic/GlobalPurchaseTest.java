@@ -26,9 +26,9 @@ public class GlobalPurchaseTest {
 
     @Test
     public void T04_1_StandardPurchase_BookingCycle() {
-        System.out.println("\n=== 🏁 DÉBUT TEST T04.1 (PROCESSUS D'ACHAT) ===");
+        System.out.println("\n===  DÉBUT TEST T04.1 (PROCESSUS D'ACHAT) ===");
 
-        // --- 1. ARRANGE ---
+
         User alice = new User(
                 UUID.randomUUID(),
                 "Alice Dupont",
@@ -46,7 +46,6 @@ public class GlobalPurchaseTest {
                 LocalDateTime.of(2026, 6, 15, 10, 0)
         );
 
-        // --- 2. ACT ---
         boolean paymentSuccess = true;
 
         if (paymentSuccess) {
@@ -58,7 +57,7 @@ public class GlobalPurchaseTest {
             alice.addReservation(reservation);
         }
 
-        // --- 3. ASSERT ---
+
         assertEquals(9, pass1Jour.getQuotaRemaining(), "Le stock doit avoir diminué.");
         assertEquals(1, alice.getReservations().size(), "Alice doit avoir 1 réservation.");
 
@@ -68,14 +67,14 @@ public class GlobalPurchaseTest {
         assertFalse(events.isEmpty(), "L'historique ne doit pas être vide.");
         assertEquals(ActionType.PURCHASE, events.get(events.size() - 1).getType());
 
-        System.out.println("✅ T04.1 VALIDÉ");
+        System.out.println("T04.1 correct");
     }
 
     @Test
     public void T04_2_HistoryConsultation_Display() {
-        System.out.println("\n=== 🏁 DÉBUT TEST T04.2 (CONSULTATION) ===");
+        System.out.println("\n=== DÉBUT TEST T04.2 (CONSULTATION) ===");
 
-        // --- 1. ARRANGE ---
+
         User bob = new User(UUID.randomUUID(), "Bob Dylan", "bob@fest.com", "0777777777", "folk123");
 
         Pass passVIP = new Pass(
@@ -87,16 +86,16 @@ public class GlobalPurchaseTest {
                 LocalDateTime.of(2026, 6, 15, 10, 0)
         );
 
-        // CORRECTION ICI AUSSI : On retire le UUID
+
         Reservation oldRes = new Reservation(bob, passVIP);
 
         bob.addReservation(oldRes);
 
-        // --- 2. ACT ---
+
         List<Reservation> mesResa = bob.getReservations();
         List<ActionEvent> monHistorique = bob.getHistory().getEvents();
 
-        // --- 3. ASSERT ---
+
         assertEquals(1, mesResa.size());
 
         boolean foundPurchase = false;
@@ -107,6 +106,6 @@ public class GlobalPurchaseTest {
         }
 
         assertTrue(foundPurchase, "On doit retrouver la trace de l'achat.");
-        System.out.println("✅ T04.2 VALIDÉ");
+        System.out.println("T04.2 correct");
     }
 }
