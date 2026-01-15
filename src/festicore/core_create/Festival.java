@@ -39,6 +39,10 @@ public class Festival {
         this.calendar.addConcert(concert);
     }
 
+    public List<Concert> searchProgram(LocalDate date, String stageName) {
+        return this.calendar.findConcerts(date, stageName);
+    }
+
     public String getName() {
         return name;
     }
