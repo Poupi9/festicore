@@ -61,6 +61,6 @@ public class UserTest {
         // Optional: Check if the "Connected" state is still null/false (only if we have time)
 
 
-        System.out.println("✅ T02 Success: System correctly rejected the invalid password.");
+        System.out.println("T02 Success: System correctly rejected the invalid password.");
     }
 }
