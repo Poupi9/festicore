@@ -13,10 +13,8 @@ public class User {
     private String fullName;
     private String email;
     private String phone;
-
     private ActivityHistory history;
     private Credentials credentials;
-
     private List<Reservation> reservations;
 
     public User(UUID id, String fullName, String email, String phone,String password) {
@@ -28,6 +26,7 @@ public class User {
         this.history = new ActivityHistory();
         this.credentials = new Credentials(email, password);
     }
+
     public User() {}
 
     // The reservation to be added.
@@ -41,18 +40,6 @@ public class User {
         this.history.record(event);
     }
 
-    public UUID getId() { return id; }
-    public String getFullName() { return fullName; }
-    public String getEmail() { return email; }
-    public String getPhone() { return phone; }
-    public List<Reservation> getReservations() { return reservations; }
-    public ActivityHistory getHistory() { return history; }
-
-    //Necessary for user security
-    public void setCredentials(Credentials creds) {
-        this.credentials = creds;
-    }
-
     public boolean authenticate(String password) {
         if (this.credentials == null) return false;
         return this.credentials.checkPassword(password);
@@ -61,5 +48,25 @@ public class User {
     public Credentials getCredentials() {
         return credentials;
     }
+    //Necessary for user security
+    public void setCredentials(Credentials credentials) {
+        this.credentials = credentials;
+    }
+
+    public UUID getId() { return id; }
+    public String getFullName() { return fullName; }
+    public String getEmail() { return email; }
+    public String getPhone() { return phone; }
+    public List<Reservation> getReservations() { return reservations; }
+    public ActivityHistory getHistory() { return history; }
+
+    public void setId(UUID id) { this.id = id; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public void setEmail(String email) { this.email = email; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public void setHistory(ActivityHistory history) { this.history = history; }
+    public void setReservations(List<Reservation> reservations) { this.reservations = reservations; }
+
+
 }
 
