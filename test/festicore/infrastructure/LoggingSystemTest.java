@@ -25,7 +25,7 @@ public class LoggingSystemTest {
         Logger logger = logConfig.buildLogger("TestLogger");
 
         //ACT
-        // Two message wrote
+        // Two written messages
         logger.info("THIS_SHOULD_BE_INVISIBLE");
         logger.warning("THIS_SHOULD_BE_RECORDED");
 
