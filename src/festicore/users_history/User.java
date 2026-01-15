@@ -14,10 +14,10 @@ public class User {
     private String email;
     private String phone;
 
-    private final ActivityHistory history;
+    private ActivityHistory history;
     private Credentials credentials;
 
-    private final List<Reservation> reservations;
+    private List<Reservation> reservations;
 
     public User(UUID id, String fullName, String email, String phone) {
         this.id = id;
@@ -27,6 +27,7 @@ public class User {
         this.reservations = new ArrayList<>();
         this.history = new ActivityHistory();
     }
+    public User() {}
 
     // The reservation to be added.
     public void addReservation(Reservation r) {
@@ -39,13 +40,12 @@ public class User {
         this.history.record(event);
     }
 
-    public ActivityHistory getHistory() {
-        return this.history;
-    }
-    //Required for identify in tests T01 and T02
-    public String getEmail() {
-        return email;
-    }
+    public UUID getId() { return id; }
+    public String getFullName() { return fullName; }
+    public String getEmail() { return email; }
+    public String getPhone() { return phone; }
+    public List<Reservation> getReservations() { return reservations; }
+    public ActivityHistory getHistory() { return history; }
 
     //Necessary for user security
     public void setCredentials(Credentials creds) {
