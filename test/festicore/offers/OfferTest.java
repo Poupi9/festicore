@@ -1,65 +1,70 @@
-package festicore.offers;
-
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*; // Import pour les assertEquals, assertTrue...
+import static org.junit.jupiter.api.Assertions.*;
 
 import festicore.enums.*;
 import festicore.utility_locale.Money;
+import festicore.offers.Ticket;
+import festicore.offers.Pass;
+import festicore.offers.Offer;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Set;
 import java.util.HashSet;
+import java.util.Set;
 
 public class OfferTest {
 
     @Test
     public void T03_shouldCreateDifferentOffersAndCheckPolymorphism() {
-        // === 1. ARRANGE (Préparation des données) ===
+        // 1. ARRANGE (Préparation des données)
+        Money priceTicket = new Money(new BigDecimal("45.00"));
+        Money pricePass = new Money(new BigDecimal("120.00"));
 
-        // Préparation pour un Ticket (besoin d'un set de dates)
-        Set<LocalDate> dates = new HashSet<>();
-        dates.add(LocalDate.of(2024, 6, 15));
+        // Préparation des dates pour le ticket (Set)
+        Set<LocalDate> ticketDates = new HashSet<>();
+        ticketDates.add(LocalDate.of(2026, 6, 15));
 
-        Money priceTicket = new Money(new BigDecimal("50.00"));
-        Money pricePass = new Money(new BigDecimal("150.00"));
+        // 2. ACT (Exécution : Création des objets)
 
-        // === 2. ACT (Action : Création des objets) ===
-
-        // Création d'un Ticket (Classe fille 1)
+        // Création d'un Ticket (Enfant 1)
         Ticket ticket = new Ticket(
-                "Ticket Journée",
+                "Ticket Jeudi",
                 priceTicket,
-                100,
+                200,
                 TicketKind.DAY,
-                dates
+                ticketDates
         );
 
-        // Création d'un Pass (Classe fille 2)
+        // Création d'un Pass (Enfant 2)
         Pass pass = new Pass(
-                "Pass VIP",
+                "Pass VIP Gold",
                 pricePass,
                 50,
                 PassKind.THREE_DAYS,
                 AccessLevel.VIP,
-                LocalDateTime.of(2024, 6, 15, 10, 0)
+                LocalDateTime.of(2026, 6, 15, 10, 0)
         );
 
-        // === 3. ASSERT (Vérification) ===
+        // 3. ASSERT (Vérifications avec messages de Geoffrey)
 
-        // Vérification du Ticket
-        assertEquals("Ticket Journée", ticket.getTitle());
-        assertEquals(OfferType.TICKET, ticket.getType(), "Le type doit être TICKET");
-        assertEquals(TicketKind.DAY, ticket.getKind());
-        assertNotNull(ticket.getValidDates(), "Les dates ne doivent pas être nulles");
+        // --- Vérifications sur le Ticket ---
+        assertNotNull(ticket.getId(), "L'ID du ticket ne doit pas être nul après création");
+        assertEquals("Ticket Jeudi", ticket.getTitle(), "Le titre du ticket doit correspondre");
+        assertEquals(OfferType.TICKET, ticket.getType(), "Le type retourné doit être TICKET");
+        assertEquals(TicketKind.DAY, ticket.getKind(), "Le genre du ticket doit être DAY");
 
-        // Vérification du Pass
-        assertEquals("Pass VIP", pass.getTitle());
-        assertEquals(OfferType.PASS, pass.getType(), "Le type doit être PASS");
-        assertEquals(AccessLevel.VIP, pass.getAccessLevel());
+        // --- Vérifications sur le Pass ---
+        assertNotNull(pass.getId(), "L'ID du pass ne doit pas être nul");
+        assertEquals("Pass VIP Gold", pass.getTitle(), "Le titre du pass doit correspondre");
+        assertEquals(OfferType.PASS, pass.getType(), "Le type retourné doit être PASS");
+        assertEquals(AccessLevel.VIP, pass.getAccessLevel(), "Le niveau d'accès doit être VIP");
 
-        // Vérification Polymorphisme (Est-ce que Pass est bien une Offre ?)
-        assertTrue(pass instanceof Offer, "Un Pass doit être une instance de Offer");
+        // --- Vérification du Polymorphisme (Le cœur du test) ---
+        assertTrue(ticket instanceof Offer, "Le Ticket doit être une instance de la classe mère Offer");
+        assertTrue(pass instanceof Offer, "Le Pass doit être une instance de la classe mère Offer");
+
+        // Vérification des prix (Bonus)
+        assertEquals(priceTicket, ticket.getBasePrice(), "Le prix du ticket doit être bien enregistré");
     }
 }
