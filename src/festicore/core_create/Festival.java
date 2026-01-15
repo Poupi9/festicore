@@ -10,8 +10,8 @@ import festicore.business_logic.CapacityManager;
 
 public class Festival {
     private String name;
-    private Locale locale; // Ex: Locale.FRANCE for display in €
-    private ZoneId zoneId; // Ex: ZoneId.of("Europe/Paris") pour gérer les horaires
+    private Locale locale; // ex: Locale.FRANCE for display in €
+    private ZoneId zoneId; // ex: ZoneId.of("Europe/Paris") to manage schedules
 
     private FestivalCalendar calendar;
     private List<Stage> stages;

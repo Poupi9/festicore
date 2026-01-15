@@ -17,7 +17,7 @@ public class Ticket extends Offer {
     private Set<LocalDate> validDates;
 
     public Ticket(String title, Money basePrice, int quotaTotal, TicketKind kind, Set<LocalDate> validDates) {
-        // On envoie les infos communes à la classe mère (Offer)
+        // send the information to the parent class
         super(title, basePrice, quotaTotal);
         this.kind = kind;
         this.validDates = validDates;
