@@ -63,6 +63,8 @@ public class Reservation {
         this.cancellation = new Cancellation(this, refundPercentage);
 
         System.out.println("Reservation canceled. Refund:"+ (refundPercentage * 100) + "%");
+
+        this.offer.releaseOne(); // quota +1
     }
 
     public UUID getId() { return id; }
