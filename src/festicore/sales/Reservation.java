@@ -7,7 +7,7 @@ import festicore.infrastructure.InvalidCancellationException;
 
 import festicore.users_history.User;
 import festicore.offers.Offer; // nom du package que théo va créer
-import enums.ReservationStatus;
+import festicore.enums.ReservationStatus;
 
 //Manages the booking logic and the cancellation policy
 

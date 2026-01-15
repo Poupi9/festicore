@@ -5,11 +5,11 @@ import festicore.utility_locale.Money;
 
 public interface PricingRule {
     /**
-     * Applique une règle de prix.
-     * @param currentPrice Le prix actuel (après passage des règles précédentes)
-     * @param offer L'offre concernée
-     * @param ctx Le contexte (date, user...)
-     * @return Le nouveau prix calculé
+     * apply price rules
+     * @param currentPrice price before the next rule
+     * @param offer
+     * @param ctx the context (date, user ect..)
+     * @return new price
      */
     Money apply(Money currentPrice, Offer offer, PricingContext ctx);
 }

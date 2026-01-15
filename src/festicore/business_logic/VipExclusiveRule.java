@@ -21,7 +21,7 @@ public class VipExclusiveRule implements PricingRule {
             }
         }
 
-        // Sinon, prix norsmal (pour les billets standards ou activités)
+
         return currentPrice;
     }
 }

@@ -28,12 +28,11 @@ public class Ticket extends Offer {
     @Override
     public LocalDateTime getStartTime() {
         if (validDates == null || validDates.isEmpty()) {
-            // Sécurité : si pas de date, on renvoie une date lointaine ou null (à gérer)
-            // Ici on suppose que le ticket est toujours valide au moins un jour
+            //  if no date is provided, return a distant date or null
             return null;
         }
-        // Logique : On prend la date la plus tôt parmi les dates valides (ex: le premier jour du festival)
-        // Et on fixe l'heure à minuit (start of day)
+        // takes the earliest date among the valid dates
+        // set the time to 00h
         LocalDate firstDate = Collections.min(validDates);
         return firstDate.atStartOfDay();
     }

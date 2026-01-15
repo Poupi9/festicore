@@ -64,7 +64,7 @@ public abstract class Offer {
 
     public abstract LocalDateTime getStartTime();
 
-    //  standards getters
+
     public UUID getId() {
         return id;
     }
