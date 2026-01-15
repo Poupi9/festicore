@@ -1,5 +1,6 @@
 package festicore.offers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import festicore.enums.OfferType;
 import festicore.enums.TicketKind;
 import festicore.utility_locale.Money;
@@ -8,6 +9,8 @@ import java.time.*;
 
 import java.util.Set;
 import java.util.Collections;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 
 public class Ticket extends Offer {
     private TicketKind kind; // DAY or THREE_DAYS

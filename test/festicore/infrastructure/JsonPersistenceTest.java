@@ -38,11 +38,11 @@ public class JsonPersistenceTest {
                 LocalDateTime.now().plusDays(10)
         );
 
-        // On crée la réservation et on l'ajoute
+        // create the reservation
         Reservation res = new Reservation(alice, rockPass);
         alice.addReservation(res);
 
-        // On n'oublie pas d'ajouter Alice à l'état global !
+        // add the user to the global application before saving
         originalState.users.add(alice);
 
         // 2. ACT
@@ -54,16 +54,17 @@ public class JsonPersistenceTest {
             throw new Exception("T06 FAILED: No users loaded from JSON!");
         }
 
+        //Retrieve the loaded version of Alice
         User loadedUser = loadedState.users.get(0);
 
-        // On récupère la réservation chargée
+        // Verify the Reservation list
         if (loadedUser.getReservations().isEmpty()) {
             throw new Exception("T06 FAILED: Reservation was lost!");
         }
 
         Reservation loadedRes = loadedUser.getReservations().get(0);
 
-        // On vérifie le prix (on compare les montants doubles)
+        // compare the original price amount with the reloaded one
         double originalAmount = amount.doubleValue();
         double loadedAmount = loadedRes.getOffer().getBasePrice().getAmount().doubleValue();
 
@@ -71,14 +72,14 @@ public class JsonPersistenceTest {
             throw new Exception("T06 FAILED: Price mismatch! Expected: " + originalAmount + ", Got: " + loadedAmount);
         }
 
-        // On vérifie que l'historique a bien été sauvegardé aussi
+        //verify that the ActivityHistory was preserved
         if (loadedUser.getHistory().getEvents().isEmpty()) {
             throw new Exception("T06 FAILED: History events were lost!");
         }
 
-        System.out.println("✅ T06 Success: Persistence verified with Théo's Pass and Money classes.");
+        System.out.println("T06 SUCCESS: Persistence verified with Théo's Pass and Money classes");
 
-        // Nettoyage
+        // cleanup
         new File(testFilePath).delete();
     }
 }

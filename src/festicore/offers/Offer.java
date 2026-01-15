@@ -1,11 +1,28 @@
 package festicore.offers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import festicore.utility_locale.Money;
 import festicore.enums.OfferStatus;
 import festicore.enums.OfferType;
 import java.util.UUID;
-
 import java.time.LocalDateTime;
+
+//
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
+@JsonTypeInfo(
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.PROPERTY,
+        property = "type",
+        visible = true
+)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = Pass.class, name = "pass"),
+        @JsonSubTypes.Type(value = Ticket.class, name = "ticket"),
+        @JsonSubTypes.Type(value = ActivityOffer.class, name = "activity")
+})
+@JsonIgnoreProperties(ignoreUnknown = true)
 
 public abstract class Offer {
     protected UUID id;
