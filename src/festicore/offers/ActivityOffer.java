@@ -1,10 +1,13 @@
 package festicore.offers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import festicore.enums.ActivityType;
 import festicore.enums.OfferType;
 import festicore.utility_locale.Money;
 import java.time.Duration;
 import java.time.LocalDateTime;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 
 public class ActivityOffer extends Offer {
     private LocalDateTime start;

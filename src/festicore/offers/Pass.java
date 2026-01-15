@@ -1,10 +1,13 @@
 package festicore.offers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import festicore.enums.AccessLevel;
 import festicore.enums.OfferType;
 import festicore.enums.PassKind;
 import festicore.utility_locale.Money;
 import java.time.LocalDateTime;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 
 public class Pass extends Offer {
     private PassKind kind; //for the duration
@@ -17,6 +20,8 @@ public class Pass extends Offer {
         this.accessLevel = accessLevel;
         this.startDate = startDate;
     }
+
+    public Pass(){}
 
     @Override
     public OfferType getType() {

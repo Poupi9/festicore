@@ -4,8 +4,8 @@ import java.math.BigDecimal; //for real double numbers
 import java.util.Currency;
 
 public class Money {
-    private final BigDecimal amount;
-    private final Currency currency;
+    private BigDecimal amount;
+    private Currency currency;
 
     public Money(BigDecimal amount) {
         this.amount = amount;
@@ -16,6 +16,8 @@ public class Money {
         this.amount = amount;
         this.currency = currency;
     }
+
+    public Money(){}
 
     public BigDecimal getAmount() {
         return amount;
