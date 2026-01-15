@@ -52,8 +52,10 @@ public class AppCLI {
         System.out.print("Nom : "); String name = scanner.nextLine();
         System.out.print("Email : "); String email = scanner.nextLine();
         System.out.print("Tel : "); String phone = scanner.nextLine();
+        System.out.print("Passeword : "); String password = scanner.nextLine();
 
-        User u = new User(UUID.randomUUID(), name, email, phone);
+
+        User u = new User(UUID.randomUUID(), name, email, phone, password);
         state.users.add(u);
         save();
         System.out.println("✅ Compte créé !");

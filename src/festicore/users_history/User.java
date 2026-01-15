@@ -19,13 +19,14 @@ public class User {
 
     private List<Reservation> reservations;
 
-    public User(UUID id, String fullName, String email, String phone) {
+    public User(UUID id, String fullName, String email, String phone,String password) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.phone = phone;
         this.reservations = new ArrayList<>();
         this.history = new ActivityHistory();
+        this.credentials = new Credentials(email, password);
     }
     public User() {}
 
@@ -50,6 +51,11 @@ public class User {
     //Necessary for user security
     public void setCredentials(Credentials creds) {
         this.credentials = creds;
+    }
+
+    public boolean authenticate(String password) {
+        if (this.credentials == null) return false;
+        return this.credentials.checkPassword(password);
     }
 }
 
