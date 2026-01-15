@@ -7,15 +7,17 @@ import festicore.enums.ActionType;
 // Records what happened, when, and if it relates to a specific reservation.
 
 public class ActionEvent {
-    private final LocalDateTime at;
-    private final ActionType type;
-    private final String summary;
-    private final UUID reservationId;
+    private LocalDateTime at;
+    private ActionType type;
+    private String summary;
+    private UUID reservationId;
 
     // Short constructor for general actions (e.g., Login, Logout). No reservation
     public ActionEvent(ActionType type, String summary) {
         this(type, summary, null);
     }
+
+    public ActionEvent() {}
 
     public ActionEvent(ActionType type, String summary, UUID reservationId) {
         this.at = LocalDateTime.now(); // L'heure est capturée à l'instant T

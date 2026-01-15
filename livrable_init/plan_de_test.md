@@ -1,6 +1,6 @@
 # I. Cœur de Système et Gestion des Utilisateurs
 
-## T01 : Inscription standard (Happy Path) — (Exigeance 2)
+## T01 : Inscription standard — (Exigeance 2)
 
 **Fonctionnalité :**
 Création de compte utilisateur (--c).

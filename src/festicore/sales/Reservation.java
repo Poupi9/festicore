@@ -4,6 +4,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.time.LocalDateTime;
 import festicore.infrastructure.InvalidCancellationException;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import festicore.users_history.User;
 import festicore.offers.Offer; // nom du package que théo va créer
@@ -14,6 +15,7 @@ import festicore.enums.ReservationStatus;
 public class Reservation {
 
     private UUID id;
+    @JsonIgnore //need to stop infinit recursion
     private User user;
     private Offer offer; //this must have the same name Core & program
     private LocalDateTime bookingDate;

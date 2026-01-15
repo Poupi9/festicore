@@ -13,6 +13,7 @@ public class ActivityHistory {
         this.events = new ArrayList<>();
     }
 
+
     // Appends a new event to the history.
     public void record(ActionEvent e) {
         if (e != null) {
