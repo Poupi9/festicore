@@ -7,23 +7,36 @@ import festicore.infrastructure.InvalidCancellationException;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import festicore.users_history.User;
-import festicore.offers.Offer; // nom du package que théo va créer
+import festicore.offers.Offer;
 import festicore.enums.ReservationStatus;
 
-//Manages the booking logic and the cancellation policy
-
+/**
+ * Represents a user's reservation for a festival offer.
+ * 
+ * Manages booking lifecycle (active, cancelled) and enforces cancellation policies
+ * based on time remaining before the event. Automatically calculates refund percentages
+ * and releases offer quota upon cancellation.
+ */
 public class Reservation {
 
     private UUID id;
-    @JsonIgnore //need to stop infinit recursion
+    @JsonIgnore
     private User user;
-    private Offer offer; //this must have the same name Core & program
+    private Offer offer;
     private LocalDateTime bookingDate;
     private ReservationStatus status;
 
-    // A reservation may have only one cancellation record !
     private Cancellation cancellation;
 
+    /**
+     * Creates a new active reservation for a user and offer.
+     * 
+     * Automatically generates a unique ID, captures booking timestamp, and sets
+     * status to ACTIVE. The offer's quota is consumed separately via CapacityManager.
+     * 
+     * @param user The user making the reservation
+     * @param offer The offer being reserved
+     */
     public Reservation(User user, Offer offer) {
         this.id = UUID.randomUUID();
         this.user = user;
@@ -33,38 +46,43 @@ public class Reservation {
     }
 
     public Reservation() {}
-    /* Cancellation Rules
-    Less than 24 hours before the event: Cancellation not possible, no refund.
-    Between 24 hours and 7 days before: Cancellation possible, 50% refund.
-    More than 7 days before: Cancellation possible, 100% refund.
-    */
+
+    /**
+     * Cancels the reservation and calculates refund based on cancellation policy.
+     * 
+     * Enforces business rules:
+     * - Less than 24h before event: cancellation forbidden
+     * - 24h to 7 days: 50% refund
+     * - More than 7 days: 100% refund
+     * 
+     * Automatically creates Cancellation record, updates status, and releases
+     * the offer quota back to inventory.
+     * 
+     * @throws InvalidCancellationException if cancellation is attempted less than 24 hours before the event
+     */
     public void cancel() throws InvalidCancellationException {
         LocalDateTime eventStart = this.offer.getStartTime();
         LocalDateTime now = LocalDateTime.now();
 
-        // current time minus eventStart.
         long hoursUntilEvent = ChronoUnit.HOURS.between(now, eventStart);
 
-        // Cancellation impossible
         if (hoursUntilEvent < 24) {
             throw new InvalidCancellationException("Cancellation not possible: less than 24 hours before the event.");
         }
 
-        //Determine the reimbursement percentage
         double refundPercentage;
-        if(hoursUntilEvent > 168){ //168 = 7 * 24h
-            refundPercentage = 1.0; //100%
+        if(hoursUntilEvent > 168) {
+            refundPercentage = 1.0;
         } else {
-            refundPercentage = 0.5; //50%
+            refundPercentage = 0.5;
         }
 
-        //Create the Cancellation object
         this.status = ReservationStatus.CANCELLED;
         this.cancellation = new Cancellation(this, refundPercentage);
 
         System.out.println("Reservation canceled. Refund:"+ (refundPercentage * 100) + "%");
 
-        this.offer.releaseOne(); // quota +1
+        this.offer.releaseOne();
     }
 
     public UUID getId() { return id; }

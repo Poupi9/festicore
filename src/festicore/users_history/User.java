@@ -6,8 +6,12 @@ import java.util.UUID;
 import java.util.List;
 import java.util.ArrayList;
 
-// Represents a festival user and manages their personal data and activity logs
-
+/**
+ * Represents a festival user and manages their personal data and activity logs.
+ * 
+ * Maintains user identity, authentication credentials, reservation history,
+ * and automatically logs all user actions (purchases, logins, etc.) for audit purposes.
+ */
 public class User {
     private UUID id;
     private String fullName;
@@ -17,6 +21,18 @@ public class User {
     private Credentials credentials;
     private List<Reservation> reservations;
 
+    /**
+     * Creates a new user account with personal information and authentication.
+     * 
+     * Initializes empty reservation list and activity history. Credentials are
+     * automatically created from the provided email and password.
+     * 
+     * @param id Unique identifier for the user
+     * @param fullName User's full name
+     * @param email User's email address (used as login)
+     * @param phone User's phone number
+     * @param password Plain text password (will be hashed in credentials)
+     */
     public User(UUID id, String fullName, String email, String phone,String password) {
         this.id = id;
         this.fullName = fullName;
@@ -29,17 +45,31 @@ public class User {
 
     public User() {}
 
-    // The reservation to be added.
+    /**
+     * Registers a new reservation and automatically logs the purchase event.
+     * 
+     * Adds the reservation to the user's list and creates an audit trail entry
+     * in the activity history for tracking purposes.
+     * 
+     * @param r The reservation to be added
+     */
     public void addReservation(Reservation r) {
         this.reservations.add(r);
 
-        //Instantiaties a new ActionsEvent with a "PURCHASE" type.
         ActionEvent event = new ActionEvent(ActionType.PURCHASE, "Achat réservation " + r.getId());
 
-        //Persists the event into the user's activity log.
         this.history.record(event);
     }
 
+    /**
+     * Verifies user authentication credentials.
+     * 
+     * Compares the provided password against the stored hash. Returns false
+     * if credentials are not initialized.
+     * 
+     * @param password Plain text password to verify
+     * @return true if password matches, false otherwise
+     */
     public boolean authenticate(String password) {
         if (this.credentials == null) return false;
         return this.credentials.checkPassword(password);
@@ -48,7 +78,12 @@ public class User {
     public Credentials getCredentials() {
         return credentials;
     }
-    //Necessary for user security
+
+    /**
+     * Updates user credentials, typically used during password reset or security updates.
+     * 
+     * @param credentials New credentials object containing updated login/password hash
+     */
     public void setCredentials(Credentials credentials) {
         this.credentials = credentials;
     }

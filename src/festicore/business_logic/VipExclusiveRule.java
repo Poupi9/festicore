@@ -5,22 +5,30 @@ import festicore.offers.Pass;
 import festicore.enums.AccessLevel;
 import festicore.utility_locale.Money;
 
+/**
+ * Applies prestige surcharge for VIP and Backstage passes.
+ */
 public class VipExclusiveRule implements PricingRule {
 
+    /**
+     * Applies VIP prestige surcharge for luxury access passes.
+     * 
+     * @param currentPrice Price after previous rules
+     * @param offer The offer being priced (must be Pass type)
+     * @param ctx Pricing context (not used by this rule)
+     * @return Price with +15% surcharge for VIP/BACKSTAGE passes, unchanged otherwise
+     */
     @Override
     public Money apply(Money currentPrice, Offer offer, PricingContext ctx) {
 
-        // We check if the offer is a Pass (using the keyword instanceof)
         if (offer instanceof Pass) {
-            Pass pass = (Pass) offer; // On "cast" l'offre en Pass pour accéder à ses méthodes
+            Pass pass = (Pass) offer;
 
-            //  If it's VIP or Backstage -> +15% “Prestige Tax”
             if (pass.getAccessLevel() == AccessLevel.VIP || pass.getAccessLevel() == AccessLevel.BACKSTAGE) {
                 System.out.println(">>> [VipTax] Luxury access detected. Adding +15% prestige margin.");
                 return currentPrice.multiply(1.15);
             }
         }
-
 
         return currentPrice;
     }

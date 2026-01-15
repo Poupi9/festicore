@@ -9,11 +9,27 @@ import java.time.LocalDateTime;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 
+/**
+ * Represents a festival pass with duration and access level.
+ * 
+ * Passes provide access for multiple days (DAY_PASS, WEEKEND, VIP, BACKSTAGE)
+ * with different access privileges. Start time is the pass activation date.
+ */
 public class Pass extends Offer {
-    private PassKind kind; //for the duration
-    private AccessLevel accessLevel; //for the authorized area
-    private LocalDateTime startDate; // Date of the begining of the Pass
+    private PassKind kind;
+    private AccessLevel accessLevel;
+    private LocalDateTime startDate;
 
+    /**
+     * Creates a pass offer with duration and access privileges.
+     * 
+     * @param title Display name of the pass
+     * @param basePrice Base price before dynamic pricing
+     * @param quotaTotal Maximum number of passes available
+     * @param kind Pass duration type (DAY_PASS, WEEKEND, VIP, BACKSTAGE)
+     * @param accessLevel Access privileges (STANDARD, VIP, BACKSTAGE)
+     * @param startDate Activation date/time of the pass
+     */
     public Pass(String title, Money basePrice, int quotaTotal, PassKind kind, AccessLevel accessLevel, LocalDateTime startDate) {
         super(title, basePrice, quotaTotal);
         this.kind = kind;

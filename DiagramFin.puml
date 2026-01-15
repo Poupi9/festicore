@@ -1,0 +1,570 @@
+@startuml FestiCore_Architecture
+scale 0.5
+' --- Configuration du Style ---
+skinparam classAttributeIconSize 0
+'-skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam handwritten false
+skinparam shadowing false
+
+' --- ENUMS ---
+package "Enums" {
+    enum OfferType {
+        TICKET
+        PASS
+        ACTIVITY
+    }
+    enum TicketKind {
+        DAY
+        THREE_DAYS
+    }
+    enum PassKind {
+        DAY_PASS
+        WEEKEND
+        VIP
+        BACKSTAGE
+    }
+    enum AccessLevel {
+        STANDARD
+        VIP
+        BACKSTAGE
+    }
+    enum ActivityType {
+        CONCERT
+        WORKSHOP
+        TALK
+        CINEMA
+        EXHIBITION
+        PERFORMANCE
+        VIP_EVENT
+    }
+    enum OfferStatus {
+        ACTIVE
+        SOLD_OUT
+        DISABLED
+    }
+    enum ReservationStatus {
+        ACTIVE
+        CANCELLED
+        EXPIRED
+        REFUNDED
+    }
+    enum RefundPolicyType {
+        FULL_REFUND
+        PARTIAL_REFUND
+        NO_REFUND
+    }
+    enum ActionType {
+        REGISTER
+        LOGIN
+        PURCHASE
+        CANCEL
+        VIEW_OFFERS
+        VIEW_PROGRAM
+        SEARCH
+    }
+    enum Currency {
+        EUR
+        USD
+        GBP
+        INR
+        CNY
+        BRL
+        CAD
+        + double rate
+        + String symbol
+        + double getRate()
+        + String getSymbol()
+    }
+}
+
+' --- OFFERS ---
+package "Offers" {
+    abstract class Offer <<Abstract>> {
+        # UUID id
+        # String title
+        # Money basePrice
+        # int quotaTotal
+        # int quotaRemaining
+        # OfferStatus status
+        + Offer(String title, Money basePrice, int quotaTotal)
+        + Offer()
+        + {abstract} OfferType getType()
+        + boolean isAvailable()
+        + void reserveOne()
+        + void releaseOne()
+        + int getQuotaTotal()
+        + int getQuotaRemaining()
+        + {abstract} LocalDateTime getStartTime()
+        + UUID getId()
+        + String getTitle()
+        + Money getBasePrice()
+    }
+
+    class Ticket {
+        - TicketKind kind
+        - Set<LocalDate> validDates
+        + Ticket(String title, Money basePrice, int quotaTotal, TicketKind kind, Set<LocalDate> validDates)
+        + OfferType getType()
+        + LocalDateTime getStartTime()
+        + Set<LocalDate> getValidDates()
+        + TicketKind getKind()
+    }
+
+    class Pass {
+        - PassKind kind
+        - AccessLevel accessLevel
+        - LocalDateTime startDate
+        + Pass(String title, Money basePrice, int quotaTotal, PassKind kind, AccessLevel accessLevel, LocalDateTime startDate)
+        + Pass()
+        + OfferType getType()
+        + LocalDateTime getStartTime()
+        + PassKind getKind()
+        + AccessLevel getAccessLevel()
+    }
+
+    class ActivityOffer {
+        - LocalDateTime start
+        - Duration duration
+        - ActivityType activityType
+        + ActivityOffer(String title, Money basePrice, int maxParticipants, ActivityType activityType, LocalDateTime start, Duration duration)
+        + OfferType getType()
+        + LocalDateTime getStartTime()
+        + ActivityType getActivityType()
+        + Duration getDuration()
+    }
+}
+
+' --- USERS & HISTORY ---
+package "Users & History" {
+    class User {
+        - UUID id
+        - String fullName
+        - String email
+        - String phone
+        - ActivityHistory history
+        - Credentials credentials
+        - List<Reservation> reservations
+        + User(UUID id, String fullName, String email, String phone, String password)
+        + User()
+        + void addReservation(Reservation r)
+        + boolean authenticate(String password)
+        + Credentials getCredentials()
+        + void setCredentials(Credentials credentials)
+        + UUID getId()
+        + String getFullName()
+        + String getEmail()
+        + String getPhone()
+        + List<Reservation> getReservations()
+        + ActivityHistory getHistory()
+        + void setId(UUID id)
+        + void setFullName(String fullName)
+        + void setEmail(String email)
+        + void setPhone(String phone)
+        + void setHistory(ActivityHistory history)
+        + void setReservations(List<Reservation> reservations)
+    }
+
+    class Credentials {
+        - String login
+        - String passwordHash
+        + Credentials(String login, String passwordHash)
+        + Credentials()
+        + String getLogin()
+        + void setLogin(String login)
+        + String getPasswordHash()
+        + void setPasswordHash(String passwordHash)
+        + boolean checkPassword(String rawPassword)
+    }
+
+    class ActivityHistory {
+        - List<ActionEvent> events
+        + ActivityHistory()
+        + void record(ActionEvent e)
+        + List<ActionEvent> search(HistoryQuery query)
+        + List<ActionEvent> getEvents()
+    }
+
+    class ActionEvent {
+        - UUID id
+        - LocalDateTime at
+        - ActionType type
+        - String summary
+        - UUID reservationId
+        + ActionEvent(ActionType type, String summary)
+        + ActionEvent()
+        + ActionEvent(ActionType type, String summary, UUID reservationId)
+        + LocalDateTime getAt()
+        + ActionType getType()
+        + String getSummary()
+        + UUID getReservationId()
+        + UUID getId()
+    }
+
+    class HistoryQuery {
+        - ActionType typeFilter
+        - LocalDateTime startDate
+        - LocalDateTime endDate
+        + HistoryQuery(ActionType typeFilter)
+        + ActionType getTypeFilter()
+        + LocalDateTime getStartDate()
+        + LocalDateTime getEndDate()
+    }
+}
+
+' --- SALES & REFUNDS ---
+package "Sales & Refunds" {
+    class Reservation {
+        - UUID id
+        - User user
+        - Offer offer
+        - LocalDateTime bookingDate
+        - ReservationStatus status
+        - Cancellation cancellation
+        + Reservation(User user, Offer offer)
+        + Reservation()
+        + void cancel() throws InvalidCancellationException
+        + UUID getId()
+        + User getUser()
+        + Offer getOffer()
+        + LocalDateTime getBookingDate()
+        + ReservationStatus getStatus()
+        + Cancellation getCancellation()
+    }
+
+    class Cancellation {
+        - LocalDateTime at
+        - double refundPercentage
+        - Refund refund
+        + Cancellation(Reservation reservation, double percentage)
+        + LocalDateTime getAt()
+        + double getRefundPercentage()
+        + Refund getRefund()
+    }
+
+    class Refund {
+        - double amount
+        - LocalDateTime processedAt
+        + Refund(double amount)
+        + double getAmount()
+        + LocalDateTime getProcessedAt()
+    }
+}
+
+' --- CORE & PROGRAM ---
+package "Core & Program" {
+    class Festival {
+        - String name
+        - Locale locale
+        - ZoneId zoneId
+        - FestivalCalendar calendar
+        - List<Stage> stages
+        - Catalog catalog
+        - CapacityManager capacityManager
+        + Festival(String name, LocalDate startDate, LocalDate endDate, Locale locale, ZoneId zoneId)
+        + void addStage(Stage stage)
+        + void scheduleConcert(Concert concert)
+        + List<Concert> searchProgram(LocalDate date, String stageName)
+        + String getName()
+        + Locale getLocale()
+        + ZoneId getZoneId()
+        + List<Concert> getProgram()
+        + List<Stage> getStages()
+    }
+
+    class FestivalCalendar {
+        - LocalDate startDate
+        - LocalDate endDate
+        - List<Concert> concerts
+        + FestivalCalendar(LocalDate startDate, LocalDate endDate)
+        + void addConcert(Concert concert)
+        + List<Concert> concertsOn(LocalDate date)
+        + List<Concert> findConcerts(LocalDate date, String stageName)
+        + List<Concert> getConcerts()
+        + LocalDate getStartDate()
+        + LocalDate getEndDate()
+    }
+
+    class Concert {
+        - UUID id
+        - LocalDateTime start
+        - Duration duration
+        - Artist artist
+        - Stage stage
+        + Concert(LocalDateTime start, Duration duration, Artist artist, Stage stage)
+        + Concert()
+        + UUID getId()
+        + LocalDateTime getStart()
+        + Duration getDuration()
+        + Artist getArtist()
+        + Stage getStage()
+        + String toString()
+    }
+
+    class Artist {
+        - UUID id
+        - String name
+        - int popularityScore
+        + Artist(String name, int popularityScore)
+        + UUID getId()
+        + String getName()
+        + int getPopularityScore()
+        + String toString()
+    }
+
+    class Stage {
+        - UUID id
+        - String name
+        - int maxSpectators
+        + Stage(String name, int maxSpectators)
+        + UUID getId()
+        + String getName()
+        + int getMaxSpectators()
+        + String toString()
+    }
+
+    class Catalog {
+        - List<Offer> offers
+        + Catalog()
+        + void add(Offer offer)
+        + List<Offer> getOffers()
+    }
+}
+
+' --- BUSINESS LOGIC ---
+package "Business Logic" {
+    class PricingService {
+        - List<PricingRule> rules
+        + PricingService()
+        + void addRule(PricingRule rule)
+        + Money computePrice(Offer offer, PricingContext ctx)
+    }
+
+    interface PricingRule <<Interface>> {
+        + Money apply(Money currentPrice, Offer offer, PricingContext ctx)
+    }
+
+    class StockLevelRule {
+        + Money apply(Money currentPrice, Offer offer, PricingContext ctx)
+    }
+
+    class AugmentationPriceRule {
+        + Money apply(Money currentPrice, Offer offer, PricingContext ctx)
+    }
+
+    class LoyaltyRule {
+        + Money apply(Money currentPrice, Offer offer, PricingContext ctx)
+    }
+
+    class VipExclusiveRule {
+        + Money apply(Money currentPrice, Offer offer, PricingContext ctx)
+    }
+
+    class PricingContext {
+        - LocalDateTime when
+        - User user
+        + PricingContext(LocalDateTime when, User user)
+        + LocalDateTime getWhen()
+        + User getUser()
+    }
+
+    class CapacityManager {
+        - int maxVisitorsPerDay
+        - Map<LocalDate, Integer> visitorsBookedPerDay
+        + CapacityManager()
+        + void checkAndConsume(Offer offer, LocalDateTime when) throws CapacityExceededException
+        + void release(Offer offer, LocalDateTime when)
+        - Set<LocalDate> getDaysForOffer(Offer offer, LocalDateTime fallbackDate)
+    }
+}
+
+' --- INFRASTRUCTURE & UTILS ---
+package "Infrastructure & Utils" {
+    class FormatService {
+        - DateTimeFormatter dateFormatter
+        + String formatPrice(double amountInEuro, Currency currency)
+        + String formatDate(LocalDateTime date)
+    }
+
+    class Money <<ValueObject>> {
+        - BigDecimal amount
+        - Currency currency
+        + Money(BigDecimal amount)
+        + Money(BigDecimal amount, Currency currency)
+        + Money()
+        + BigDecimal getAmount()
+        + Currency getCurrency()
+        + String toString()
+        + Money multiply(BigDecimal factor)
+        + Money multiply(double factor)
+        + Money add(Money other)
+    }
+
+    interface Storage <<Interface>> {
+        + void save(AppState state) throws IOException
+        + AppState load() throws IOException
+    }
+
+    class JsonStorage {
+        - String filePath
+        - ObjectMapper mapper
+        + JsonStorage(String filePath)
+        + void save(AppState state) throws IOException
+        + AppState load() throws IOException
+    }
+
+    class AppState {
+        + List<User> users
+        + List<Offer> offers
+        + List<Reservation> reservations
+        + List<Concert> concerts
+        + AppState()
+        + void clearAll()
+    }
+
+    class DataInitializer {
+        + static void bootstrap(AppState state)
+    }
+
+    class LogConfig {
+        - Path logFilePath
+        - Level level
+        + LogConfig(String logFileName, String propertiesPath)
+        + Logger buildLogger(String name)
+        - Level loadLevelFromProperties(String path)
+    }
+
+    abstract class FestiCoreException <<Exception>> {
+        + FestiCoreException(String message)
+    }
+
+    class CapacityExceededException {
+        + CapacityExceededException(String message)
+    }
+
+    class InvalidCancellationException {
+        + InvalidCancellationException(String message)
+    }
+}
+
+' --- UI ---
+package "UI" {
+    class AppCLI {
+        - Scanner scanner
+        - AppState state
+        - JsonStorage storage
+        - FormatService formatter
+        - PricingService pricingService
+        - Currency preferredCurrency
+        - User currentUser
+        + AppCLI(AppState state, JsonStorage storage)
+        + void start()
+        - void handleRegister()
+        - void handleLogin()
+        - void handleMyReservations()
+        - void handleSearch()
+        - void handleShowProgram()
+        - void handleBuyTicket()
+        - void handleHelp()
+        - void save()
+        - String getConcertDetails(Offer o)
+    }
+}
+
+' --- MAIN ---
+package "Main" {
+    class MainTest {
+        + static void main(String[] args)
+    }
+}
+
+' --- RELATIONS (Héritage) ---
+Offer <|-- Ticket
+Offer <|-- Pass
+Offer <|-- ActivityOffer
+PricingRule <|.. StockLevelRule
+PricingRule <|.. AugmentationPriceRule
+PricingRule <|.. LoyaltyRule
+PricingRule <|.. VipExclusiveRule
+FestiCoreException <|-- CapacityExceededException
+FestiCoreException <|-- InvalidCancellationException
+Storage <|.. JsonStorage
+
+' --- RELATIONS (Composition & Association) ---
+Festival *-- FestivalCalendar : "calendar"
+Festival *-- Catalog : "catalog"
+Festival *-- CapacityManager : "capacityManager"
+Festival *-- Stage : "stages"
+
+FestivalCalendar *-- Concert : "concerts"
+Concert --> Artist : "artist"
+Concert --> Stage : "stage"
+
+Catalog o-- Offer : "offers"
+
+User *-- Credentials : "credentials"
+User *-- ActivityHistory : "history"
+User "1" -- Reservation : "reservations"
+ActivityHistory *-- ActionEvent : "events"
+ActionEvent --> ActionType
+HistoryQuery --> ActionType
+
+Reservation --> User : "user"
+Reservation --> Offer : "offer"
+Reservation --> ReservationStatus
+Reservation *-- Cancellation : "cancellation"
+Cancellation *-- Refund : "refund"
+
+PricingService o-- PricingRule : "rules"
+PricingService ..> PricingContext : "Uses"
+PricingContext --> User : "user"
+PricingRule ..> Offer : "Uses"
+PricingRule ..> PricingContext : "Uses"
+PricingRule ..> Money : "Returns"
+
+CapacityManager ..> Offer : "Uses"
+CapacityManager ..> Ticket : "Uses"
+CapacityManager ..> CapacityExceededException : "Throws"
+
+Offer --> OfferStatus
+Offer --> OfferType
+Offer --> Money : "basePrice"
+Ticket --> TicketKind
+Pass --> PassKind
+Pass --> AccessLevel
+ActivityOffer --> ActivityType
+
+Money --> Currency : "currency"
+
+AppCLI --> AppState : "state"
+AppCLI --> JsonStorage : "storage"
+AppCLI --> FormatService : "formatter"
+AppCLI --> PricingService : "pricingService"
+AppCLI --> User : "currentUser"
+AppCLI ..> Reservation : "Creates"
+AppCLI ..> Offer : "Uses"
+AppCLI ..> Ticket : "Uses"
+AppCLI ..> Concert : "Uses"
+AppCLI ..> PricingContext : "Creates"
+AppCLI ..> Money : "Uses"
+
+MainTest --> AppState
+MainTest --> JsonStorage
+MainTest --> DataInitializer
+MainTest --> AppCLI
+
+DataInitializer ..> AppState : "Uses"
+DataInitializer ..> Stage : "Creates"
+DataInitializer ..> Concert : "Creates"
+DataInitializer ..> Artist : "Creates"
+DataInitializer ..> Ticket : "Creates"
+DataInitializer ..> Pass : "Creates"
+DataInitializer ..> Money : "Creates"
+
+JsonStorage ..> AppState : "Saves/Loads"
+
+FormatService --> Currency : "Uses"
+
+Reservation ..> InvalidCancellationException : "Throws"
+
+@enduml
