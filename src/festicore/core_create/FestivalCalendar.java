@@ -33,6 +33,14 @@ public class FestivalCalendar {
                 .filter(c -> c.getStart().toLocalDate().equals(date))
                 .collect(Collectors.toList());
     }
+
+    public List<Concert> findConcerts(LocalDate date, String stageName) {
+        return concerts.stream()
+                .filter(c -> c.getStart().toLocalDate().equals(date)) // Filtre 1 : La Date
+                .filter(c -> c.getStage().getName().equalsIgnoreCase(stageName)) // Filtre 2 : La Scène
+                .collect(Collectors.toList());
+    }
+
     public List<Concert> getConcerts() {
         return concerts;
     }

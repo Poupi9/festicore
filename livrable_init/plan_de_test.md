@@ -310,9 +310,9 @@ Changement de région.
 
 ## T12 : Polymorphisme des Offres (Héritage) — (Exigeance 1)
 
-**Fonctionnalité :** Gestion du catalogue d'offres (Héritage)[cite: 506].
+**Fonctionnalité :** Gestion du catalogue d'offres (Héritage)
 
-**Objectif :** Prouver que le système peut manipuler une liste générique d'offres contenant des types différents (Ticket, Pass, Activity) grâce au polymorphisme[cite: 506, 660, 672, 674, 676].
+**Objectif :** Prouver que le système peut manipuler une liste générique d'offres contenant des types différents (Ticket, Pass, Activity) grâce au polymorphisme.
 
 **Scénario :** Manipulation d'une liste hétérogène d'offres.
 
