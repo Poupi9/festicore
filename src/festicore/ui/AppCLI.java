@@ -63,7 +63,7 @@ public class AppCLI {
     }
 
     public void start() {
-        System.out.println("🎸 BIENVENUE AU FESTICORE 🎸");
+        System.out.println("BIENVENUE AU FESTICORE");
         boolean running = true;
         while (running) {
             String status = (currentUser == null) ? "Visiteur" : currentUser.getFullName();
@@ -79,13 +79,13 @@ public class AppCLI {
                 case "--b" -> handleBuyTicket();
                 case "exit" -> running = false;
                 case "--h" -> handleHelp();
-                default -> System.out.println("⚠️ Commande inconnue.");
+                default -> System.out.println("Commande inconnue.");
             }
         }
     }
 
     private void handleRegister() {
-        System.out.println("\n--- 📝 CRÉATION DE COMPTE ---");
+        System.out.println("\n--- CRÉATION DE COMPTE ---");
         System.out.print("Nom complet : "); String name = scanner.nextLine();
         System.out.print("Email : "); String email = scanner.nextLine();
         System.out.print("Téléphone : "); String phone = scanner.nextLine();
@@ -94,7 +94,7 @@ public class AppCLI {
         User newUser = new User(UUID.randomUUID(), name, email, phone, password);
         state.users.add(newUser);
         save();
-        System.out.println("✅ Compte créé ! Connectez-vous avec --i.");
+        System.out.println("Compte créé ! Connectez-vous avec --i.");
     }
 
     private void handleLogin() {
@@ -110,16 +110,16 @@ public class AppCLI {
 
         if (found != null && found.authenticate(passwordInput)) {
             this.currentUser = found;
-            System.out.println("✅ Bonjour " + currentUser.getFullName() + " !");
+            System.out.println("Bonjour " + currentUser.getFullName() + " !");
         } else {
-            System.out.println("❌ Email ou mot de passe incorrect.");
+            System.out.println("Email ou mot de passe incorrect.");
         }
     }
 
     private void handleMyReservations() {
-        if (currentUser == null) { System.out.println("❌ Veuillez vous connecter."); return; }
+        if (currentUser == null) { System.out.println("Veuillez vous connecter."); return; }
 
-        System.out.println("\n--- 🎫 VOS RÉSERVATIONS ---");
+        System.out.println("\n--- VOS RÉSERVATIONS ---");
         List<Reservation> res = currentUser.getReservations();
         if (res.isEmpty()) {
             System.out.println("Vous n'avez aucune réservation.");
@@ -136,32 +136,32 @@ public class AppCLI {
         String dateStr = scanner.nextLine();
         try {
             LocalDate date = LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            System.out.println("\n--- 🎟️ BILLETS POUR LE " + dateStr + " ---");
+            System.out.println("\n--- BILLETS POUR LE " + dateStr + " ---");
             state.offers.stream()
                     .filter(o -> o instanceof Ticket)
                     .filter(o -> o.getStartTime() != null && o.getStartTime().toLocalDate().equals(date))
                     .filter(Offer::isAvailable)
                     .forEach(o -> System.out.println("• " + o.getTitle() + " (" + o.getBasePrice() + ") -> " + getConcertDetails(o)));
         } catch (Exception e) {
-            System.out.println("❌ Format de date invalide (jj/mm/aaaa).");
+            System.out.println("Format de date invalide (jj/mm/aaaa).");
         }
     }
 
     private void handleShowProgram() {
-        System.out.println("\n--- 📅 PROGRAMMATION DU FESTIVAL ---");
+        System.out.println("\n--- PROGRAMMATION DU FESTIVAL ---");
         state.concerts.forEach(c ->
                 System.out.println("• " + formatter.formatDate(c.getStart()) + " | " + c.getArtist().getName() + " @ " + c.getStage().getName())
         );
     }
 
     private void handleBuyTicket() {
-        if (currentUser == null) { System.out.println("❌ Connectez-vous d'abord."); return; }
+        if (currentUser == null) { System.out.println("Connectez-vous d'abord."); return; }
 
         List<Offer> av = state.offers.stream().filter(Offer::isAvailable).toList();
         if (av.isEmpty()) { System.out.println("Plus de billets disponibles."); return; }
 
         PricingContext context = new PricingContext(LocalDateTime.now(), currentUser);
-        System.out.println("\n--- 🛒 ACHAT (Tarifs personnalisés) ---");
+        System.out.println("\n--- ACHAT (Tarifs personnalisés) ---");
 
         for (int i = 0; i < av.size(); i++) {
             Offer o = av.get(i);
@@ -177,9 +177,9 @@ public class AppCLI {
             Reservation res = new Reservation(currentUser, sel);
             currentUser.addReservation(res);
             save();
-            System.out.println("✅ Achat réussi !");
+            System.out.println("Achat réussi !");
         } catch (Exception e) {
-            System.out.println("❌ Erreur lors de l'achat.");
+            System.out.println("Erreur lors de l'achat.");
         }
     }
 
@@ -195,6 +195,6 @@ public class AppCLI {
     }
 
     private void save() {
-        try { storage.save(state); } catch (IOException e) { System.err.println("❌ Erreur sauvegarde."); }
+        try { storage.save(state); } catch (IOException e) { System.err.println("Erreur sauvegarde."); }
     }
 }
