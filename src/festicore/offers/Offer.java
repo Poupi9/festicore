@@ -24,6 +24,8 @@ public abstract class Offer {
         this.status = OfferStatus.ACTIVE;
     }
 
+    public Offer() {}
+
     // each subclass must say who he is
     public abstract OfferType getType();
 

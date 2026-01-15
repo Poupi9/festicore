@@ -18,8 +18,7 @@ public class AppState {
     public List<Reservation> reservations = new ArrayList<>();
     public List<Concert> concerts = new ArrayList<>();
 
-    public AppState() {
-    }
+    public AppState() {}
 
     public void clearAll() {
         users.clear();
