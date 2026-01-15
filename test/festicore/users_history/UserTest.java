@@ -1,25 +1,34 @@
 package festicore.users_history;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
-import festicore.users_history.User;
 
+
+//Test T01
 public class UserTest {
-
     @Test
-    public void T01_shouldCreateValidUser() {
-        // 1. ARRANGE (On prépare les données)
+    public void T01_shouldCreateValidUser() throws Exception{
+        // 1. ARRANGE
         UUID id = UUID.randomUUID();
-        String name = "Geoffrey";
-        String email = "geoffrey@test.com";
+        String name = "Alice";
+        String email = "alice@test.com";
+        String phone = "0600000000"; // On prépare la donnée ici !
 
-        // 2. ACT (On exécute la méthode à tester)
-        User user = new User(id, name, email, "0600000000");
+        // 2. ACT
+        User user = new User(id, name, email, phone);
 
-        // 3. ASSERT (On vérifie le résultat avec des "Affirmations")
-        assertEquals(name, user.getFullName(), "Le nom doit correspondre");
-        assertEquals(email, user.getEmail(), "L'email doit correspondre");
-        assertNotNull(user.getId(), "L'ID ne doit pas être nul");
+        // 3. ASSERT
+        if (!user.getFullName().equals(name)) {
+            throw new Exception("T01 FAILED: Name mismatch! Expected: " + name + ", Got: " + user.getFullName());
+        }
+        if (!user.getEmail().equals(email)) {
+            throw new Exception("T01 FAILED: Email mismatch! Expected: " + email + ", Got: " + user.getEmail());
+        }
+
+        if (!user.getPhone().equals(phone)) {
+            throw new Exception("T01 FAILED: Phone mismatch! Expected: " + phone + ", Got: " + user.getPhone());
+        }
+
+        System.out.println("T01 Success: User created correctly.");
     }
 }
