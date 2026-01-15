@@ -56,13 +56,13 @@ public class AppCLI {
             String cmd = scanner.nextLine().trim().toLowerCase();
 
             switch (cmd) {
-                case "--c" -> handleRegister();
-                case "--i" -> handleLogin();
+                case "--i" -> handleRegister();
+                case "--c" -> handleLogin();
                 case "--a" -> handleMyReservations();
                 case "--r" -> handleSearch();
                 case "--p" -> handleShowProgram();
                 case "--b" -> handleBuyTicket();
-                case "--exit" -> running = false;
+                case "exit" -> running = false;
                 case "--h" -> handleHelp();
                 default -> System.out.println("⚠️ Commande inconnue.");
             }
@@ -85,17 +85,19 @@ public class AppCLI {
 
     // --- 🔑 [--i] CONNEXION ---
     private void handleLogin() {
-        System.out.print("Email : "); String email = scanner.nextLine();
-        System.out.print("Mot de passe : "); String password = scanner.nextLine();
+        System.out.print("Email : ");
+        String emailInput = scanner.nextLine().trim();
+        System.out.print("Mot de passe : ");
+        String passwordInput = scanner.nextLine().trim();
 
         User found = state.users.stream()
-                .filter(u -> u.getEmail().equalsIgnoreCase(email))
+                .filter(u -> u.getEmail().equalsIgnoreCase(emailInput))
                 .findFirst()
                 .orElse(null);
 
-        if (found != null && found.authenticate(password)) {
+        if (found != null && found.authenticate(passwordInput)) {
             this.currentUser = found;
-            System.out.println("✅ Bienvenue, " + currentUser.getFullName() + " !");
+            System.out.println("✅ Bonjour " + currentUser.getFullName() + " !");
         } else {
             System.out.println("❌ Email ou mot de passe incorrect.");
         }
@@ -174,13 +176,13 @@ public class AppCLI {
 
     private void handleHelp() {
         System.out.println("\n--- AIDE COMMANDES ---");
-        System.out.println("--c : Inscription");
-        System.out.println("--i : Connexion");
+        System.out.println("--i : Inscription");
+        System.out.println("--c : Connexion");
         System.out.println("--a : Voir mes billets");
         System.out.println("--r : Chercher par date");
         System.out.println("--p : Voir le programme");
         System.out.println("--b : Acheter un billet");
-        System.out.println("--exit : Quitter");
+        System.out.println("exit : Quitter");
     }
 
     private void save() {
