@@ -8,18 +8,32 @@ import java.util.Locale;
 
 public class FormatService {
 
-    // format date dd mmmm yyyy
-    private final DateTimeFormatter dateFormatter =
-            DateTimeFormatter.ofPattern("dd MMMM yyyy 'à' HH:mm", Locale.FRENCH);
+    public String formatDate(LocalDateTime date) {
+        // hours from system
+        Locale currentLocale = Locale.getDefault();
 
-    //convert and format the new price
+        // pattern is defined according to the language
+        String pattern;
+        if (currentLocale.equals(Locale.US)) {
+            pattern = "MM/dd/yyyy"; // american format
+        } else {
+            pattern = "dd/MM/yyyy"; //  standard format
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(pattern, currentLocale);
+
+        return date.format(formatter);
+    }
+
+    // price management
     public String formatPrice(double amountInEuro, Currency currency) {
         double convertedAmount = amountInEuro * currency.getRate();
 
-        return String.format("%.2f %s", convertedAmount, currency.getSymbol());
-    }
-
-    public String formatDate(LocalDateTime date) {
-        return date.format(dateFormatter);
+        //date management
+        if (Locale.getDefault().equals(Locale.US)) {
+            return String.format(Locale.US, "%.2f %s", convertedAmount, currency.getSymbol());
+        } else {
+            return String.format(Locale.FRANCE, "%.2f %s", convertedAmount, currency.getSymbol());
+        }
     }
 }
