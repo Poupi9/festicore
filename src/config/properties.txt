@@ -1,0 +1,2 @@
+# Logging level: SEVERE, WARNING, INFO, CONFIG, FINE, FINER, FINEST
+log.level=WARNING
