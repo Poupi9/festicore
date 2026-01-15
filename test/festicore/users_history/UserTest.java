@@ -39,7 +39,7 @@ public class UserTest {
         System.out.println("T01 Success: User created correctly.");
     }
 
-    //T02
+    //Test T02
 
     @Test
     public void T02_shouldRejectInvalidPassword() throws Exception {
@@ -58,8 +58,8 @@ public class UserTest {
             throw new Exception("T02 FAILED: Access was granted despite using a wrong password!");
         }
 
-        // Optional: Check if the "Connected" state is still null/false
-        // if (alice.isConnected()) { throw new Exception("T02 FAILED: User is marked as connected but shouldn't be."); }
+        // Optional: Check if the "Connected" state is still null/false (only if we have time)
+
 
         System.out.println("✅ T02 Success: System correctly rejected the invalid password.");
     }
