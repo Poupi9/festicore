@@ -4,16 +4,28 @@ import festicore.offers.Offer;
 import festicore.utility_locale.Money;
 import festicore.users_history.User;
 
+/**
+ * Increases price for frequent users (loyalty penalty pricing).
+ * 
+ * Applies progressive surcharges based on user's reservation history: +5% (>5),
+ * +10% (>10), +15% (>15), +20% (>20). No change for new users or anonymous purchases.
+ */
 public class LoyaltyRule implements PricingRule {
 
+    /**
+     * Applies loyalty-based price increase based on user's purchase history.
+     * 
+     * @param currentPrice Price after previous rules
+     * @param offer The offer being priced
+     * @param ctx Pricing context containing user information
+     * @return Price with loyalty multiplier applied, or unchanged for new/anonymous users
+     */
     @Override
     public Money apply(Money currentPrice, Offer offer, PricingContext ctx) {
         User user = ctx.getUser();
 
-        // Sécurité si l'utilisateur n'est pas connecté
         if (user == null) return currentPrice;
 
-        // On regarde le nombre de réservations dans l'historique
         int reservationCount = user.getHistory().getEvents().size();
 
         if (reservationCount > 20) {

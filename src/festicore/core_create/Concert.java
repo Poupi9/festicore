@@ -3,6 +3,9 @@ import java.time.LocalDateTime;
 import java.time.Duration;
 import java.util.UUID;
 
+/**
+ * Represents a scheduled concert with artist, stage, and timing.
+ */
 public class Concert {
     private UUID id;
     private LocalDateTime start;
@@ -11,6 +14,16 @@ public class Concert {
     private Artist artist;
     private Stage stage;
 
+    /**
+     * Creates a concert with scheduling information.
+     * 
+     * Automatically generates a unique ID.
+     * 
+     * @param start Start date and time of the concert
+     * @param duration Duration of the concert
+     * @param artist The performing artist
+     * @param stage The stage where the concert takes place
+     */
     public Concert(LocalDateTime start, Duration duration, Artist artist, Stage stage) {
         this.id = UUID.randomUUID();
         this.start = start;

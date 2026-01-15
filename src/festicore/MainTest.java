@@ -12,7 +12,6 @@ public class MainTest {
 
         try {
             state = storage.load();
-            // Si le fichier n'existe pas ou est vide, on initialise les données
             if (state == null || (state.users.isEmpty() && state.concerts.isEmpty())) {
                 state = new AppState();
                 DataInitializer.bootstrap(state);

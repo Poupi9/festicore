@@ -11,21 +11,34 @@ import festicore.offers.Offer;
 import festicore.infrastructure.CapacityExceededException;
 import festicore.offers.Ticket;
 
+/**
+ * Manages festival-wide capacity limits and offer quota consumption.
+ */
 public class CapacityManager {
     private int maxVisitorsPerDay;
-    // visitor already registered
     private Map<LocalDate, Integer> visitorsBookedPerDay;
 
+    /**
+     * Creates capacity manager with default daily limit of 5000 visitors.
+     */
     public CapacityManager() {
         this.visitorsBookedPerDay = new HashMap<>();
-        this.maxVisitorsPerDay = 5000; // Limit festival per day
+        this.maxVisitorsPerDay = 5000;
     }
 
+    /**
+     * Validates capacity and reserves offer quota atomically.
+     * 
+     * Checks both daily visitor limit and offer availability. If offer reservation
+     * fails, rolls back daily visitor increments to maintain consistency.
+     * 
+     * @param offer The offer to reserve
+     * @param when Reservation timestamp (used for date calculation)
+     * @throws CapacityExceededException if daily limit reached or offer sold out
+     */
     public void checkAndConsume(Offer offer, LocalDateTime when) throws CapacityExceededException {
-        // Identify the days covered by the offer
         Set<LocalDate> daysToBook = getDaysForOffer(offer, when);
 
-        //  Check the total capacity for each day
         for (LocalDate date : daysToBook) {
             int currentVisitors = visitorsBookedPerDay.getOrDefault(date, 0);
             if (currentVisitors >= maxVisitorsPerDay) {
@@ -37,17 +50,14 @@ public class CapacityManager {
             throw new CapacityExceededException("Offer '" + offer.getTitle() + "' is sold out.");
         }
 
-        // consume global places
         for (LocalDate date : daysToBook) {
             int current = visitorsBookedPerDay.getOrDefault(date, 0);
             visitorsBookedPerDay.put(date, current + 1);
         }
 
-        // consumes the quota of the offer
         try {
-            offer.reserveOne(); // Decreases the internal quota of the offer
+            offer.reserveOne();
         } catch (Exception e) {
-            // if reserveOne fails, the global addition must be canceled
             for (LocalDate date : daysToBook) {
                 int current = visitorsBookedPerDay.get(date);
                 visitorsBookedPerDay.put(date, current - 1);
@@ -56,8 +66,17 @@ public class CapacityManager {
         }
     }
 
+    /**
+     * Releases offer quota and decrements daily visitor count.
+     * 
+     * Used during cancellations to restore capacity. Handles multi-day tickets
+     * by releasing capacity for all valid dates.
+     * 
+     * @param offer The offer being released
+     * @param when Release timestamp (used for date calculation)
+     */
     public void release(Offer offer, LocalDateTime when) {
-        offer.releaseOne(); // puts the tickets back on sale
+        offer.releaseOne();
 
         Set<LocalDate> daysToRelease = getDaysForOffer(offer, when);
 
@@ -71,18 +90,15 @@ public class CapacityManager {
         }
     }
 
-    // for retrieving the relevant dates according to the type of offer
     private Set<LocalDate> getDaysForOffer(Offer offer, LocalDateTime fallbackDate) {
         Set<LocalDate> days = new HashSet<>();
 
         if (offer instanceof Ticket) {
-            // A ticket has specific dates (ex: 3-day pass)
             Ticket ticket = (Ticket) offer;
             if (ticket.getValidDates() != null) {
                 days.addAll(ticket.getValidDates());
             }
         } else {
-            // For a single activity or pass; use the date provided or the start date
             LocalDate date = (offer.getStartTime() != null) ? offer.getStartTime().toLocalDate() : fallbackDate.toLocalDate();
             days.add(date);
         }

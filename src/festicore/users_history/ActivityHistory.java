@@ -3,26 +3,42 @@ package festicore.users_history;
 import java.util.ArrayList;
 import java.util.List;
 
-// Manage the collection of the event of a user.
-
+/**
+ * Manages the collection of user activity events for audit and tracking.
+ * 
+ * Maintains an immutable list of all user actions (purchases, logins, searches).
+ * Provides filtering capabilities and ensures data encapsulation by returning
+ * copies of the internal list.
+ */
 public class ActivityHistory {
-    // Internal list sotring all event associated with a user (encapsulation)
     private List<ActionEvent> events;
 
     public ActivityHistory() {
         this.events = new ArrayList<>();
     }
 
-
-    // Appends a new event to the history.
+    /**
+     * Records a new activity event in the user's history.
+     * 
+     * Null events are silently ignored to prevent corruption of the audit trail.
+     * 
+     * @param e The action event to record
+     */
     public void record(ActionEvent e) {
         if (e != null) {
             this.events.add(e);
         }
     }
 
-    // Filters the history based on criteria provided in the HistoryQuery.
-    // Copy and create a new list containing only matching events.
+    /**
+     * Filters the activity history based on search criteria.
+     * 
+     * Applies multiple filters: action type, start date, and end date. Null criteria
+     * in the query are ignored (acts as wildcard). Returns a new immutable list.
+     * 
+     * @param query Search criteria containing filters (type, date range)
+     * @return New list containing only matching events, empty if no matches
+     */
     public List<ActionEvent> search(HistoryQuery query) {
         return events.stream()
                 .filter(e -> query.getTypeFilter() == null ||
@@ -34,7 +50,11 @@ public class ActivityHistory {
                 .toList();
     }
 
-    // Returns a copy of the full event history for security and encapsulation.
+    /**
+     * Returns a defensive copy of all events to prevent external modification.
+     * 
+     * @return New list containing all events, safe from external mutations
+     */
     public List<ActionEvent> getEvents() {
         return new ArrayList<>(this.events);
     }

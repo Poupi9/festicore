@@ -6,20 +6,30 @@ import festicore.utility_locale.Money;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
+/**
+ * Increases price as event date approaches (urgency-based pricing).
+ * 
+ * Applies cumulative +10% multipliers at key milestones: D-20, D-15, D-10, D-5, D-0.
+ */
 public class AugmentationPriceRule implements PricingRule {
 
+    /**
+     * Applies time-based price increases based on days until event.
+     * 
+     * @param currentPrice Price after previous rules
+     * @param offer The offer being priced
+     * @param ctx Pricing context containing current date/time
+     * @return Price with time-based multipliers applied, or unchanged if >20 days remain
+     */
     @Override
     public Money apply(Money currentPrice, Offer offer, PricingContext ctx) {
         LocalDateTime eventStart = offer.getStartTime();
 
-        // Sécurity
         if (eventStart == null) {
             return currentPrice;
         }
-        //time between the event and now
         long daysBefore = ChronoUnit.DAYS.between(ctx.getWhen(), eventStart);
 
-        // before d-20: current price
         if (daysBefore > 20) {
             return currentPrice;
         }
@@ -28,27 +38,22 @@ public class AugmentationPriceRule implements PricingRule {
 
         System.out.println("Zone critique détectée (" + daysBefore + " jours restants)");
 
-        // d-20
         if (daysBefore <= 20) {
-            finalPrice = finalPrice.multiply(1.10); // +10%
+            finalPrice = finalPrice.multiply(1.10);
         }
 
-        // d-15
         if (daysBefore <= 15) {
-            finalPrice = finalPrice.multiply(1.10); // +10% (cumulé)
+            finalPrice = finalPrice.multiply(1.10);
         }
 
-        // d-10
         if (daysBefore <= 10) {
             finalPrice = finalPrice.multiply(1.10);
         }
 
-        // d-5
         if (daysBefore <= 5) {
             finalPrice = finalPrice.multiply(1.10);
         }
 
-        // d 0
         if (daysBefore <= 0) {
             finalPrice = finalPrice.multiply(1.10);
         }
