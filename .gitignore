@@ -1,0 +1,8 @@
+out/
+out-test/
+junit.jar
+*.class
+*.log
+festicore_data.json
+.idea/
+.DS_Store
