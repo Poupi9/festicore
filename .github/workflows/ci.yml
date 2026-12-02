@@ -14,15 +14,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '23'
+          cache: maven
 
-      - name: Download JUnit
-        run: curl -fsSL -o junit.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
-
-      - name: Build
-        run: javac -encoding UTF-8 -d out -cp "lib/*" $(find src -name '*.java')
-
-      - name: Build tests
-        run: javac -encoding UTF-8 -d out-test -cp "out:lib/*:junit.jar" $(find test -name '*.java')
-
-      - name: Run tests
-        run: java -jar junit.jar execute --class-path "out:out-test:lib/*" --scan-class-path out-test
+      - name: Build and test
+        run: mvn --batch-mode verify
