@@ -16,17 +16,13 @@ School project (3rd year, ESIEA) by Théo Larouco and Geoffrey Prevot.
 
 ## Getting started
 
-Requirement: JDK 23. The Jackson libraries are in `lib/`.
+Requirements: JDK 23 and Maven. Maven downloads the libraries (Jackson, JUnit).
 
 ```bash
-javac -d out -cp "lib/*" $(find src -name '*.java')
+mvn compile exec:java
 ```
 
-```bash
-java -cp "out:lib/*" festicore.MainTest
-```
-
-On Windows, use `;` instead of `:` in the classpath. The state is saved in `festicore_data.json`.
+The state is saved in `festicore_data.json`.
 
 ## Commands
 
@@ -69,16 +65,10 @@ UML diagram: [`DiagramFin.puml`](DiagramFin.puml).
 
 ## Tests
 
-The tests are in `test/` and run automatically with GitHub Actions (`.github/workflows/ci.yml`).
-
-To run them locally, download the [JUnit console launcher](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/) as `junit.jar`, build the application as above, then:
+The JUnit 5 tests are in `test/`. GitHub Actions runs them on each push and pull request (`.github/workflows/ci.yml`).
 
 ```bash
-javac -d out-test -cp "out:lib/*:junit.jar" $(find test -name '*.java')
-```
-
-```bash
-java -jar junit.jar execute --class-path "out:out-test:lib/*" --scan-class-path out-test
+mvn test
 ```
 
 ## My contribution (Geoffrey)

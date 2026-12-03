@@ -5,7 +5,7 @@ import festicore.infrastructure.JsonStorage;
 import festicore.infrastructure.DataInitializer;
 import festicore.ui.AppCLI;
 
-public class MainTest {
+public class Main {
     public static void main(String[] args) {
         JsonStorage storage = new JsonStorage("festicore_data.json");
         AppState state;

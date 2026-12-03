@@ -473,7 +473,7 @@ package "UI" {
 
 ' --- MAIN ---
 package "Main" {
-    class MainTest {
+    class Main {
         + static void main(String[] args)
     }
 }
@@ -548,10 +548,10 @@ AppCLI ..> Concert : "Uses"
 AppCLI ..> PricingContext : "Creates"
 AppCLI ..> Money : "Uses"
 
-MainTest --> AppState
-MainTest --> JsonStorage
-MainTest --> DataInitializer
-MainTest --> AppCLI
+Main --> AppState
+Main --> JsonStorage
+Main --> DataInitializer
+Main --> AppCLI
 
 DataInitializer ..> AppState : "Uses"
 DataInitializer ..> Stage : "Creates"
